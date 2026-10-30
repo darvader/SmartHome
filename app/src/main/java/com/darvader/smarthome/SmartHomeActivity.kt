@@ -105,8 +105,8 @@ class SmartHomeActivity : AppCompatActivity() {
         binding = ActivitySmartHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Check and request all permissions at startup
-        checkAndRequestAllPermissions()
+        // Don't check permissions on startup - only request when needed
+        // Users can grant permissions through Settings if required
 
         binding.ledstrips.setOnClickListener {
             val intent = Intent(this, LedStripActivity::class.java)

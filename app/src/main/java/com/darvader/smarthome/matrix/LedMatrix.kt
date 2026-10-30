@@ -250,6 +250,10 @@ class LedMatrix(): HomeElement {
         send("timeStarWars")
     }
 
+    fun startHalloween() {
+        send("timeHalloween")
+    }
+
     fun startSnow() {
         send("timeSnow")
     }

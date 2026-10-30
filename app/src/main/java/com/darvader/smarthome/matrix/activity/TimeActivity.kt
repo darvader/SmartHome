@@ -33,6 +33,7 @@ class TimeActivity() : AppCompatActivity() {
         binding.gameOfLife.setOnClickListener { ledMatrix?.gameOfLife() }
         binding.ellipse.setOnClickListener { ledMatrix?.ellipse() }
         binding.starWars.setOnClickListener { ledMatrix?.startStarWars() }
+        binding.halloween.setOnClickListener { ledMatrix?.startHalloween() }
 
         binding.brightness.setOnSeekBarChangeListener(object : LedMatrixActivity.ProgressChangedListener() {
             override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {

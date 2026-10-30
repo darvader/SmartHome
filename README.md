@@ -14,6 +14,10 @@ The commands are done with simple strings or binary arrays.
 To install this on your ESP see [LedMatrix](https://github.com/darvader/LedMatrix)
 Choose LedMatrix in the app.
 There are different function you can choose like time, score board.
+
+Select **LedMatrix → Time → Halloween** for floating ghosts, flickering pumpkins, and bats with a clock overlay.
+This sends the UDP command `timeHalloween` and requires LED matrix firmware with Halloween mode support (mode ID 13).
+
 ## Score Board
 The score board is used to display the scores for a volleyball game.
 ### Live Score

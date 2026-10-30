@@ -9,7 +9,7 @@ import java.net.InetAddress
 class CirculationPump(private val circulationPumpActivity: CirculationPumpActivity) : HomeElement {
 
     companion object {
-        var circulationAddress = "192.168.0.61"
+        var circulationAddress = "192.168.0.45"
         val echoClient = SmartHomeActivity.echoClient
     }
 
