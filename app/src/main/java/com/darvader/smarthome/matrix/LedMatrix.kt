@@ -43,17 +43,18 @@ class LedMatrix(): HomeElement {
         echoClient.sendBroadCast("Detect")
     }
 
+    /** Mirrors the score on the scoreboard screen, if open. May be called from any thread. */
     private fun updateText() {
-        this.scoreboardActivity!!.binding.points.text = "${pointsLeft.toString().padStart(2, '0')}:${pointsRight.toString().padStart(2, '0')}"
-        this.scoreboardActivity!!.binding.sets.text = "$setsLeft:$setsRight"
-        if (leftTeamServes == 1.toByte()) {
-            // Left team serves - highlight left button with bright orange, right button normal
-            scoreboardActivity!!.binding.ballLeft.setBackgroundColor(0xFFFF9800.toInt()) // Bright orange for serving team
-            scoreboardActivity!!.binding.ballRight.setBackgroundColor(0xFF2C2C2C.toInt()) // Dark gray for non-serving team
-        } else {
-            // Right team serves - highlight right button with bright orange, left button normal
-            scoreboardActivity!!.binding.ballRight.setBackgroundColor(0xFFFF9800.toInt()) // Bright orange for serving team
-            scoreboardActivity!!.binding.ballLeft.setBackgroundColor(0xFF2C2C2C.toInt()) // Dark gray for non-serving team
+        val activity = scoreboardActivity ?: return
+        val points = "${pointsLeft.toString().padStart(2, '0')}:${pointsRight.toString().padStart(2, '0')}"
+        val sets = "$setsLeft:$setsRight"
+        val leftServes = leftTeamServes == 1.toByte()
+        activity.runOnUiThread {
+            activity.binding.points.text = points
+            activity.binding.sets.text = sets
+            // Serving team bright orange, the other dark gray
+            activity.binding.ballLeft.setBackgroundColor(if (leftServes) 0xFFFF9800.toInt() else 0xFF2C2C2C.toInt())
+            activity.binding.ballRight.setBackgroundColor(if (leftServes) 0xFF2C2C2C.toInt() else 0xFFFF9800.toInt())
         }
     }
 

@@ -1,7 +1,15 @@
 package com.darvader.smarthome.matrix.activity
 
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
 import android.util.Log
 import android.view.View
 import android.widget.AdapterView
@@ -11,16 +19,15 @@ import androidx.appcompat.app.AppCompatActivity
 import com.darvader.smarthome.R
 import com.darvader.smarthome.databinding.ActivityLiveScoreBinding
 import com.darvader.smarthome.matrix.livescore.League
+import com.darvader.smarthome.matrix.livescore.LiveScoreService
+import com.darvader.smarthome.matrix.livescore.LiveScoreSession
 import com.darvader.smarthome.matrix.livescore.Match
-import com.darvader.smarthome.matrix.livescore.MatchDataService
-import com.darvader.smarthome.matrix.livescore.MatchManager
-import com.darvader.smarthome.matrix.livescore.LiveScoreWebSocketManager
-import org.json.JSONObject
 
-class LiveScoreActivity : AppCompatActivity(),
-    MatchDataService.MatchDataListener,
-    MatchManager.MatchManagerListener,
-    LiveScoreWebSocketManager.WebSocketListener {
+/**
+ * Selects region, league and match. The live data itself lives in [LiveScoreSession] and keeps
+ * running in [LiveScoreService] after this screen is closed.
+ */
+class LiveScoreActivity : AppCompatActivity(), LiveScoreSession.Listener {
 
     companion object {
         const val URL_DVV = "https://backend.sams-ticker.de/live/indoor/tickers/dvv"
@@ -28,53 +35,44 @@ class LiveScoreActivity : AppCompatActivity(),
         const val TEST_MODE = "TEST_MODE"
         const val TAG = "LiveScoreActivity"
 
-        var scoreboardActivity: ScoreboardActivity? = null
-        var livescoreActivity: LiveScoreActivity? = null
-        var match: Match? = null
-        var selectedLeague: League? = null
+        private const val PREFS = "LiveScoreActivityPrefs"
+        private const val KEY_ASKED_BATTERY = "askedBatteryOptimization"
     }
 
     private lateinit var binding: ActivityLiveScoreBinding
-    private lateinit var matchDataService: MatchDataService
-    private lateinit var matchManager: MatchManager
-    lateinit var webSocketManager: LiveScoreWebSocketManager
-    var selectedRegion: String = URL_TVV
+    private val regions = arrayOf(URL_TVV, URL_DVV, TEST_MODE)
+    private val regionNames = arrayOf("TVV", "DVV", "TEST MODE")
+    private var leagues: List<League> = emptyList()
+    private var selectedLeague: League? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         binding = ActivityLiveScoreBinding.inflate(layoutInflater)
-        livescoreActivity = this
         setContentView(binding.root)
 
-        initializeServices()
+        LiveScoreSession.init(this)
+        LiveScoreSession.addListener(this)
         setupUI()
+        requestNotificationPermission()
+        requestBatteryOptimizationExemption()
     }
 
-    private fun initializeServices() {
-        matchDataService = MatchDataService(this)
-        matchManager = MatchManager()
-        webSocketManager = LiveScoreWebSocketManager()
-
-        // MatchDataService doesn't have setListener - listener is passed directly to fetchMatchData
-        matchManager.setListener(this)
-        webSocketManager.setListener(this)
+    override fun onDestroy() {
+        LiveScoreSession.removeListener(this)
+        super.onDestroy()
     }
 
     private fun setupUI() {
-        val regions = arrayOf(URL_TVV, URL_DVV, TEST_MODE)
-        val regionNames = arrayOf("TVV", "DVV", "TEST MODE")
         val adapter = ArrayAdapter(this, R.layout.spinner_item_dark, regionNames)
         adapter.setDropDownViewResource(R.layout.spinner_dropdown_item_dark)
         binding.region.adapter = adapter
+        val storedRegion = regions.indexOf(LiveScoreSession.region)
+        if (storedRegion >= 0) binding.region.setSelection(storedRegion, false)
 
         binding.region.onItemSelectedListener = object : OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                val region = regions[position]
-                selectedRegion = region
-                loadMatches()
-                webSocketManager.disconnect()
-                webSocketManager.connect(region)
+                LiveScoreSession.selectRegion(regions[position])
+                LiveScoreService.start(this@LiveScoreActivity)
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) {}
@@ -82,7 +80,7 @@ class LiveScoreActivity : AppCompatActivity(),
 
         binding.leagues.onItemSelectedListener = object : OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                val league = matchManager.leagues[position]
+                val league = leagues.getOrNull(position) ?: return
                 selectedLeague = league
                 updateMatchesSpinner(league)
             }
@@ -92,98 +90,86 @@ class LiveScoreActivity : AppCompatActivity(),
 
         binding.matches.onItemSelectedListener = object : OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                match = selectedLeague?.matches?.get(position)
-                showSets()
+                val match = selectedLeague?.matches?.getOrNull(position) ?: return
+                LiveScoreSession.selectMatch(match.id)
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
 
         binding.startScoreboard.setOnClickListener {
-            val intent = Intent(this, ScoreboardActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, ScoreboardActivity::class.java))
         }
     }
 
-    private fun loadMatches() {
-        matchDataService.fetchMatchData(selectedRegion, this)
+    private fun updateLeaguesSpinner() {
+        val adapter = ArrayAdapter(this, R.layout.spinner_item_dark, leagues.map { it.name })
+        adapter.setDropDownViewResource(R.layout.spinner_dropdown_item_dark)
+        binding.leagues.adapter = adapter
+        // Keep the league of the followed match selected
+        val selectedId = LiveScoreSession.selectedMatchId
+        val index = leagues.indexOfFirst { league -> league.matches.any { it.id == selectedId } }
+        if (index >= 0) binding.leagues.setSelection(index, false)
+        leagues.getOrNull(maxOf(index, 0))?.let {
+            selectedLeague = it
+            updateMatchesSpinner(it)
+        }
     }
 
     private fun updateMatchesSpinner(league: League) {
-        val matchNames = ArrayList<String>()
-        league.matches.forEach {
-            matchNames.add("${it.teamDescription1}:${it.teamDescription2}")
-        }
+        val adapter = ArrayAdapter(this, R.layout.spinner_item_dark,
+            league.matches.map { "${it.teamDescription1}:${it.teamDescription2}" })
+        adapter.setDropDownViewResource(R.layout.spinner_dropdown_item_dark)
+        binding.matches.adapter = adapter
+        val index = league.matches.indexOfFirst { it.id == LiveScoreSession.selectedMatchId }
+        if (index >= 0) binding.matches.setSelection(index, false)
+    }
+
+    private fun showSets(match: Match?) {
+        binding.result.text = match?.matchSets?.joinToString("") { "${it.team1}:${it.team2}(${it.setNumber} )" } ?: ""
+    }
+
+    // ---- LiveScoreSession.Listener (called on a background thread) ----------------------------
+
+    override fun onLeaguesChanged(leagues: List<League>) {
         runOnUiThread {
-            val adapter = ArrayAdapter(this@LiveScoreActivity, R.layout.spinner_item_dark, matchNames)
-            adapter.setDropDownViewResource(R.layout.spinner_dropdown_item_dark)
-            binding.matches.adapter = adapter
+            this.leagues = leagues
+            updateLeaguesSpinner()
         }
     }
 
-    private fun showSets() {
-        var result = ""
-        match?.matchSets?.forEach {
-            result += "${it.team1}:${it.team2}(${it.setNumber} )"
-        }
-        runOnUiThread { binding.result.text = result }
+    override fun onMatchChanged(match: Match?) {
+        runOnUiThread { showSets(match) }
     }
 
-    // MatchDataService.MatchDataListener implementation
-    override fun onMatchDataReceived(matchData: JSONObject) {
-        matchManager.parseMatches(matchData)
+    override fun onConnectionChanged(connected: Boolean) {
+        Log.d(TAG, "WebSocket connected: $connected")
     }
 
-    override fun onMatchDataError(error: String) {
-        Log.e(TAG, "Match data error: $error")
-        runOnUiThread {
-            // Could show error message to user
+    // ---- permissions for running in the background --------------------------------------------
+
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
     }
 
-    // MatchManager.MatchManagerListener implementation
-    override fun onMatchesParsed(leagues: List<League>) {
-        val leagueNames = ArrayList<String>()
-        leagues.forEach { leagueNames.add(it.name) }
-        runOnUiThread {
-            val adapter = ArrayAdapter(this, R.layout.spinner_item_dark, leagueNames)
-            adapter.setDropDownViewResource(R.layout.spinner_dropdown_item_dark)
-            binding.leagues.adapter = adapter
+    /** Without the exemption, Doze and MIUI may stop the live score in the background. Asked once. */
+    @SuppressLint("BatteryLife")
+    private fun requestBatteryOptimizationExemption() {
+        val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+        if (powerManager.isIgnoringBatteryOptimizations(packageName)) return
+        val prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.getBoolean(KEY_ASKED_BATTERY, false)) return
+        prefs.edit().putBoolean(KEY_ASKED_BATTERY, true).apply()
+        try {
+            startActivity(
+                Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "Cannot request battery optimization exemption: ${e.message}")
         }
-    }
-
-    override fun onMatchUpdated(match: Match) {
-        if (Companion.match?.id == match.id) {
-            runOnUiThread {
-                showSets()
-            }
-            scoreboardActivity?.inform()
-        }
-    }
-
-    override fun onParsingError(error: String) {
-        Log.e(TAG, "Parsing error: $error")
-    }
-
-    // LiveScoreWebSocketManager.WebSocketListener implementation
-    override fun onMatchUpdate(payload: JSONObject) {
-        matchManager.updateMatch(payload)
-    }
-
-    override fun onWebSocketConnected() {
-        Log.d(TAG, "WebSocket connected")
-    }
-
-    override fun onWebSocketDisconnected() {
-        Log.d(TAG, "WebSocket disconnected")
-    }
-
-    override fun onWebSocketError(error: String) {
-        Log.e(TAG, "WebSocket error: $error")
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        webSocketManager.disconnect()
     }
 }

@@ -36,11 +36,16 @@ api project(':app')
 - **LedMatrix**: Core LED matrix control logic
 
 ### Data Flow
-1. MatchDataService fetches initial data via HTTP
-2. MatchManager parses and stores match data
-3. WebSocket provides real-time updates
-4. UI components update via listener patterns
-5. LED matrix receives updates through companion object references
+1. `LiveScoreSession` (process-wide singleton) owns region, selected match, `MatchManager` and the WebSocket
+2. MatchDataService fetches initial data via HTTP (reloaded every 10 minutes and after reconnects)
+3. MatchManager parses and stores match data
+4. WebSocket (OkHttp, auto-reconnect with backoff) provides real-time updates
+5. `LiveScoreSession` sends the selected match to the LED matrix and notifies `LiveScoreSession.Listener`s (activities, service)
+6. `LiveScoreService` (foreground service, type `connectedDevice`) keeps the session running in the background with a wake lock and Wi-Fi lock; region, match and matrix address are stored in SharedPreferences so a restarted service resumes
+
+### SAMS backend
+- REST `https://backend.sams-ticker.de/live/indoor/tickers/{tvv|dvv}` and WebSocket `wss://backend.sams-ticker.de/indoor/{tvv|dvv}`
+- Both require the header `Origin: https://{tvv|dvv}.sams-ticker.de`, otherwise CloudFront answers 403
 
 ## Key Classes & Patterns
 - **LedMatrix.kt** - Core LED matrix control logic
@@ -49,7 +54,7 @@ api project(':app')
 - **Activity Communication** - Activities communicate through companion object references
 
 ## Development Notes
-- LiveScoreActivity uses static references for communication with ScoreboardActivity
-- WebSocket connections are managed through companion objects
+- LiveScoreActivity and ScoreboardActivity are views over `LiveScoreSession`; they do not own the live data
+- The live score keeps running after the screens close until "Stop" is tapped in its notification
 - LED matrix operations are centralized in the LedMatrix class
 - The livescore module acts as a library that exposes LiveScore functionality

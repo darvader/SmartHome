@@ -7,13 +7,16 @@ import android.widget.SeekBar
 import androidx.appcompat.app.AppCompatActivity
 import com.darvader.smarthome.databinding.ActivityScoreboardBinding
 import com.darvader.smarthome.matrix.LedMatrix
+import com.darvader.smarthome.matrix.livescore.LiveScoreSession
+import com.darvader.smarthome.matrix.livescore.Match
 import java.util.*
 import kotlin.concurrent.schedule
 
 
-class ScoreboardActivity : AppCompatActivity() {
+class ScoreboardActivity : AppCompatActivity(), LiveScoreSession.Listener {
     lateinit var ledMatrix : LedMatrix
     private var timer: TimerTask? = null
+    private var showingLiveText = false
 
     abstract class ProgressChangedListener : SeekBar.OnSeekBarChangeListener {
         override fun onStartTrackingTouch(seekBar: SeekBar?) {}
@@ -47,17 +50,14 @@ class ScoreboardActivity : AppCompatActivity() {
         binding.setsDownRight.setOnClickListener { ledMatrix.setsRightDown() }
         binding.switchButton.setOnClickListener { ledMatrix.switch() }
         binding.reconnect.setOnClickListener {
-            LiveScoreActivity.livescoreActivity?.let { activity ->
-                activity.webSocketManager.disconnect()
-                activity.webSocketManager.connect(activity.selectedRegion)
-            }
+            LiveScoreSession.reconnect()
             ledMatrix.updateScore()
         }
 
         binding.timeout.setOnClickListener { ledMatrix.timeout() }
         binding.invert.setOnClickListener {
             ledMatrix.invert()
-            inform()
+            LiveScoreSession.refreshMatrix()
         }
 
         binding.reset.setOnClickListener { ledMatrix.reset() }
@@ -75,67 +75,47 @@ class ScoreboardActivity : AppCompatActivity() {
             }
 
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                ledMatrix.setScrollText(s)
+                // Text set from the live score was already sent to the matrix by the session
+                if (!showingLiveText) ledMatrix.setScrollText(s)
             }
 
             override fun afterTextChanged(s: Editable?) {
             }
         })
 
-        LiveScoreActivity.scoreboardActivity = this
-
         ledMatrix.startScoreboard()
-        // Check if there's an active LiveScoreActivity with WebSocket connection
-        if (LiveScoreActivity.livescoreActivity != null) {
-            inform()
+        LiveScoreSession.init(this)
+        LiveScoreSession.addListener(this)
+        // While the live score runs, follow its selected match; this keeps running in the background
+        if (LiveScoreSession.isRunning && LiveScoreSession.selectedMatchId != null) {
+            LiveScoreSession.startDrivingMatrix()
         }
         timer = Timer("informer", true).schedule(1000, 1000 / 1) {
-            runOnUiThread {
-                ledMatrix.updateScore()
+            // While following a live match, LiveScoreSession re-sends the score itself
+            if (!LiveScoreSession.isDrivingMatrix) {
+                runOnUiThread { ledMatrix.updateScore() }
             }
         }
     }
 
-    fun inform() {
-        if (LiveScoreActivity.match == null)
-            return
-        val match = LiveScoreActivity.match!!
-        val size = match.matchSets.size
-
-        if (size>0) {
-            val lastSet = match.matchSets[size - 1]
-            // switch on a new set
-            if ((ledMatrix.pointsLeft > 0 || ledMatrix.pointsRight > 0) && (lastSet.team1 == 0 && lastSet.team2 == 0))
-                ledMatrix.switch = !ledMatrix.switch
-            // switch on tie-break at 8 points in set 5
-            if ((lastSet.team1 == 8 || lastSet.team2 == 8) && size == 5 && (ledMatrix.pointsLeft < 8 && ledMatrix.pointsRight < 8))
-                ledMatrix.switch = !ledMatrix.switch
-
-            ledMatrix.pointsLeft = if (ledMatrix.switch) lastSet.team2.toByte() else lastSet.team1.toByte()
-            ledMatrix.pointsRight = if (ledMatrix.switch) lastSet.team1.toByte() else lastSet.team2.toByte()
-
-            // Fix serving team logic to properly handle switch state
-            ledMatrix.leftTeamServes = if (ledMatrix.switch) {
-                // When switched: if match says left team serves, right team serves on display
-                if (match.leftTeamServes) 0 else 1
-            } else {
-                // When not switched: if match says left team serves, left team serves on display
-                if (match.leftTeamServes) 1 else 0
+    /** Shows the followed match (sent to the matrix by [LiveScoreSession]). */
+    override fun onMatchChanged(match: Match?) {
+        if (match == null || !LiveScoreSession.isDrivingMatrix) return
+        val text = LiveScoreSession.scrollText(match)
+        runOnUiThread {
+            if (binding.scrollText.text.toString() != text) {
+                showingLiveText = true
+                binding.scrollText.setText(text)
+                showingLiveText = false
             }
         }
-        ledMatrix.setsLeft = if (ledMatrix.switch) match.setPointsTeam2.toByte() else match.setPointsTeam1.toByte()
-        ledMatrix.setsRight = if (ledMatrix.switch) match.setPointsTeam1.toByte() else match.setPointsTeam2.toByte()
-
-        val text = if (!ledMatrix.invert xor ledMatrix.switch) "${match.teamDescription1}:${match.teamDescription2}" else "${match.teamDescription2}:${match.teamDescription1}"
-        runOnUiThread {
-            binding.scrollText.setText(text)
-        }
-        ledMatrix.updateScore()
     }
 
     override fun onDestroy() {
         super.onDestroy()
         timer?.cancel()
+        LiveScoreSession.removeListener(this)
+        if (ledMatrix.scoreboardActivity === this) ledMatrix.scoreboardActivity = null
     }
 
 }
