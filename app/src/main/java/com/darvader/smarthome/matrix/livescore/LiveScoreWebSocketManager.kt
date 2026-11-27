@@ -13,6 +13,17 @@ class LiveScoreWebSocketManager {
         private const val TAG = "LiveScoreWebSocket"
         const val WEB_SOCKET_URL_DVV = "wss://backend.sams-ticker.de/indoor/dvv"
         const val WEB_SOCKET_URL_TVV = "wss://backend.sams-ticker.de/indoor/tvv"
+
+        /**
+         * The SAMS backend (behind CloudFront) rejects requests with 403 unless they carry an
+         * Origin header of the ticker frontend, e.g. https://tvv.sams-ticker.de.
+         * Derives that origin from the last path segment of a REST or WebSocket URL ("tvv", "dvv").
+         */
+        fun samsOriginFor(url: String): String? {
+            if (!url.contains("backend.sams-ticker.de")) return null
+            val instance = url.trimEnd('/').substringAfterLast('/')
+            return "https://$instance.sams-ticker.de"
+        }
     }
 
     interface WebSocketListener {
@@ -63,7 +74,8 @@ class LiveScoreWebSocketManager {
     }
 
     private fun createWebSocketClient(uri: URI) {
-        webSocketClient = object : WebSocketClient(uri) {
+        val headers = samsOriginFor(uri.toString())?.let { mapOf("Origin" to it) } ?: emptyMap()
+        webSocketClient = object : WebSocketClient(uri, headers) {
             override fun onOpen(handshakedata: ServerHandshake?) {
                 Log.d(TAG, "WebSocket connected")
                 listener?.onWebSocketConnected()

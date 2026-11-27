@@ -44,7 +44,9 @@ class MatchDataService(private val context: Context) {
 
     private fun fetchJsonFromUrl(url: String): String? {
         val client = OkHttpClient()
-        val request = Request.Builder().url(url).build()
+        val requestBuilder = Request.Builder().url(url)
+        LiveScoreWebSocketManager.samsOriginFor(url)?.let { requestBuilder.header("Origin", it) }
+        val request = requestBuilder.build()
 
         return try {
             val response = client.newCall(request).execute()
