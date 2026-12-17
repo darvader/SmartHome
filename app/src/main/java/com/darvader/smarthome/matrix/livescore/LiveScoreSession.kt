@@ -1,6 +1,7 @@
 package com.darvader.smarthome.matrix.livescore
 
 import android.content.Context
+import android.content.Intent
 import android.util.Log
 import com.darvader.smarthome.matrix.LedMatrix
 import com.darvader.smarthome.matrix.activity.LedMatrixActivity
@@ -129,6 +130,20 @@ object LiveScoreSession :
             Log.d(TAG, "Session stopped")
             listeners.forEach { it.onConnectionChanged(false) }
         }
+    }
+
+    /**
+     * Ends the live score completely because another theme (clock, animation, timer, …) was
+     * started on the matrix: stops the automatic score updates, the WebSocket and the
+     * foreground service. Safe to call from any thread and when nothing is running.
+     */
+    fun finish() {
+        if (!::appContext.isInitialized) return
+        if (!isRunning && !isDrivingMatrix) return
+        // Set synchronously so a heartbeat already queued on the worker no longer sends the score.
+        isDrivingMatrix = false
+        stop()
+        appContext.stopService(Intent(appContext, LiveScoreService::class.java))
     }
 
     /** Must be called before [start] for a new region; the region is stored synchronously. */
@@ -268,7 +283,7 @@ object LiveScoreSession :
 
     /** Transfers the selected match to the LED matrix (logic formerly in ScoreboardActivity.inform). */
     private fun pushScoreToMatrix() {
-        if (!isDrivingMatrix) return
+        if (!isDrivingMatrix || !isRunning) return
         val match = currentMatch() ?: return
         val ledMatrix = ledMatrix
         val size = match.matchSets.size

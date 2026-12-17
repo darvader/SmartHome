@@ -18,6 +18,9 @@ There are different function you can choose like time, score board.
 Select **LedMatrix → Time → Halloween** for floating ghosts, flickering pumpkins, and bats with a clock overlay.
 This sends the UDP command `timeHalloween` and requires LED matrix firmware with Halloween mode support (mode ID 13).
 
+Select **LedMatrix → Time → Volleyball** for a clock above an indoor volleyball hall, where players play rallies in front of a cheering crowd.
+This sends the UDP command `timeVolleyball` and requires LED matrix firmware with Volleyball mode support (mode ID 14).
+
 ## Score Board
 The score board is used to display the scores for a volleyball game.
 ### Live Score

@@ -113,4 +113,12 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/gameOfLife" />
 
+    <Button
+        android:id="@+id/volleyball"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/volleyball"
+        app:layout_constraintStart_toEndOf="@id/halloween"
+        app:layout_constraintTop_toBottomOf="@id/gameOfLife" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

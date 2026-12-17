@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">SmartHome</string>
     <string name="halloween">Halloween</string>
+    <string name="volleyball">Volleyball</string>
     <string name="detect">Detect</string>
     <string name="seven">seven</string>
     <string name="rainbow">rainbow</string>

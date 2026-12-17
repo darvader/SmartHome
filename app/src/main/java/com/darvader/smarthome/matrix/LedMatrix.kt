@@ -10,6 +10,7 @@ import com.darvader.smarthome.matrix.activity.ScoreboardActivity
 import com.darvader.smarthome.SmartHomeActivity
 import com.darvader.smarthome.matrix.activity.CounterActivity
 import com.darvader.smarthome.matrix.activity.LedMatrixActivity
+import com.darvader.smarthome.matrix.livescore.LiveScoreSession
 import java.net.InetAddress
 
 class LedMatrix(): HomeElement {
@@ -151,8 +152,19 @@ class LedMatrix(): HomeElement {
             echoClient.send(message, matrixAddress)
     }
 
+    /** Another theme replaces the scoreboard: end the live score, otherwise it overwrites the theme every second. */
+    private fun sendOtherTheme(message: String) {
+        LiveScoreSession.finish()
+        send(message)
+    }
+
+    private fun sendOtherTheme(message: ByteArray) {
+        LiveScoreSession.finish()
+        send(message)
+    }
+
     fun off() {
-        send("off")
+        sendOtherTheme("off")
     }
 
     fun broadcast() {
@@ -232,39 +244,43 @@ class LedMatrix(): HomeElement {
     }
 
     fun startTime1() {
-        send("time1")
+        sendOtherTheme("time1")
     }
 
     fun startTime2() {
-        send("time2")
+        sendOtherTheme("time2")
     }
 
     fun startTime3() {
-        send("time3")
+        sendOtherTheme("time3")
     }
 
     fun startTime4() {
-        send("time4")
+        sendOtherTheme("time4")
     }
 
     fun startStarWars() {
-        send("timeStarWars")
+        sendOtherTheme("timeStarWars")
     }
 
     fun startHalloween() {
-        send("timeHalloween")
+        sendOtherTheme("timeHalloween")
+    }
+
+    fun startVolleyball() {
+        sendOtherTheme("timeVolleyball")
     }
 
     fun startSnow() {
-        send("timeSnow")
+        sendOtherTheme("timeSnow")
     }
 
     fun startColoredSnow() {
-        send("timeColoredSnow")
+        sendOtherTheme("timeColoredSnow")
     }
 
     fun startPlasma() {
-        send("timePlasma")
+        sendOtherTheme("timePlasma")
     }
 
     fun startScoreboard() {
@@ -272,15 +288,15 @@ class LedMatrix(): HomeElement {
     }
 
     fun mandelbrot() {
-        send("mandelbrot")
+        sendOtherTheme("mandelbrot")
     }
 
     fun gameOfLife() {
-        send("timeGameOfLife")
+        sendOtherTheme("timeGameOfLife")
     }
 
     fun ellipse() {
-        send("timeEllipse")
+        sendOtherTheme("timeEllipse")
     }
 
     fun changeBrightness(brightness: Int) {
@@ -293,7 +309,7 @@ class LedMatrix(): HomeElement {
     }
 
     fun pictureMode() {
-        send("picture")
+        sendOtherTheme("picture")
     }
 
     fun convertRGBto565(c: Int): Int {
@@ -342,7 +358,7 @@ class LedMatrix(): HomeElement {
         val highChar = (time shr 8).toByte()
         val lowChar = (time and 0xff).toByte()
         val bytes = "timer=".toByteArray(Charsets.UTF_8) + highChar + lowChar
-        send(bytes)
+        sendOtherTheme(bytes)
         var mode = Mode.timer
 
         println("Timer send with highchar: ${highChar} and lowChar: ${lowChar}")
@@ -350,7 +366,7 @@ class LedMatrix(): HomeElement {
 
     fun startTimer() {
         mode = Mode.timer
-        send("timerStart")
+        sendOtherTheme("timerStart")
     }
 
     fun pauseTimer() {
@@ -359,7 +375,7 @@ class LedMatrix(): HomeElement {
 
     fun stopWatch() {
         mode = Mode.stopWatch
-        send("stopWatch")
+        sendOtherTheme("stopWatch")
     }
 
     fun stopWatchStart() {
@@ -379,7 +395,7 @@ class LedMatrix(): HomeElement {
         val highChar = (counter shr 8).toByte()
         val lowChar = (counter and 0xff).toByte()
         val bytes = "counter=".toByteArray(Charsets.UTF_8) + highChar + lowChar
-        send(bytes)
+        sendOtherTheme(bytes)
     }
 
     fun minusCounter() {
