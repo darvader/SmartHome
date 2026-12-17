@@ -42,4 +42,13 @@
     <color name="on_error">#FFFFFF</color>
     <color name="error_container">#FFDAD6</color>
     <color name="on_error_container">#410002</color>
+    <!-- Christmas tree screens: a fir tree at night, lit by candles -->
+    <color name="tree_fir">#0F2019</color>
+    <color name="tree_needle">#1A3327</color>
+    <color name="tree_moss">#3C6B52</color>
+    <color name="tree_candle">#F4C55A</color>
+    <color name="tree_berry">#E2574C</color>
+    <color name="tree_snow">#F3EFE2</color>
+    <color name="tree_snow_dim">#B4BFB2</color>
+    <color name="tree_scrim">#CC0F2019</color>
 </resources>

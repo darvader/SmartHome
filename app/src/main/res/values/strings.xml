@@ -24,4 +24,46 @@
 
     <string name="hello_first_fragment">Hello first fragment</string>
     <string name="hello_second_fragment">Hello second fragment. Arg: %1$s</string>
+    <string name="scan_start">Start scan</string>
+    <string name="scan_stop">Stop scan</string>
+    <string name="scan_record_video">Record video</string>
+    <!-- Christmas tree -->
+    <string name="tree_title">Christmas tree</string>
+    <string name="tree_off">Lights off</string>
+    <string name="tree_preview_description">Your tree, playing the chosen effect. Drag sideways to turn it.</string>
+    <string name="tree_scan">Scan the tree</string>
+    <string name="tree_scan_again">Scan again</string>
+    <string name="tree_scanned">%1$d of %2$d lights measured</string>
+    <string name="tree_not_scanned">Not scanned yet. This is a stand-in tree.</string>
+    <string name="tree_speed">Speed</string>
+    <string name="tree_amount_unused">Nothing to adjust</string>
+    <string name="tree_section_shapes">Shapes in space</string>
+    <string name="tree_section_rainbows">Rainbows, wheels and beams</string>
+    <string name="tree_searching">Looking for the tree on the Wi-Fi…</string>
+    <string name="tree_pick_controller">Which of these is the tree? Tap it once.</string>
+    <string name="tree_controller">Sending to %1$s</string>
+    <string name="tree_controller_silent">The tree at %1$s has not answered yet. Effects are sent anyway.</string>
+    <string name="tree_controller_description">Controller at %1$s</string>
+    <string name="tree_home_note">Light effects, and a scan that measures where every light hangs</string>
+    <!-- Tree scan -->
+    <string name="scan_title_idle">Scan the tree</string>
+    <string name="scan_note_idle">Stand where you see the whole tree, about two metres away. A lit room helps the phone keep its bearings.</string>
+    <string name="scan_title_starting">Starting…</string>
+    <string name="scan_title_progress">%1$d of %2$d lights placed</string>
+    <string name="scan_note_walk">Walk slowly around the tree. %1$d lights recognised so far.</string>
+    <string name="scan_note_lost">The phone lost its position (%1$s). Hold still for a moment, then move more slowly.</string>
+    <string name="scan_note_silent">The tree at %1$s does not answer. Is it switched on?</string>
+    <string name="scan_title_replay">Replaying a recorded scan</string>
+    <string name="scan_title_working">Working out the positions…</string>
+    <string name="scan_level">Light level %1$d</string>
+    <string name="scan_result_title">%1$d of %2$d lights measured</string>
+    <string name="scan_result_text">The other %1$d are placed between their neighbours on the strip. The tree is %2$s m tall.</string>
+    <string name="scan_result_few">Only %1$d of %2$d lights could be placed. Scan again, more slowly, with the whole tree in view.</string>
+    <string name="scan_result_legend">Gold: measured. Green: placed between neighbours. Drag sideways to turn the tree.</string>
+    <string name="scan_again">Scan again</string>
+    <string name="scan_upload">Send to the tree</string>
+    <string name="scan_uploading">Sending to %1$s…</string>
+    <string name="scan_uploaded">Sent to the tree at %1$s. The effects use the new positions now.</string>
+    <string name="scan_no_tree">No tree chosen. Go back and tap the tree\'s controller first.</string>
+    <string name="scan_details">Details</string>
 </resources>

@@ -2,9 +2,6 @@ package com.darvader.smarthome.ledstrip.christmas
 
 import android.opengl.GLES30
 import android.util.Log
-import android.widget.Button
-import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.constraintlayout.widget.Constraints
 import com.darvader.smarthome.HomeElement
 import com.darvader.smarthome.SmartHomeActivity
 import java.net.InetAddress
@@ -37,109 +34,83 @@ class ChristmasStrip() : HomeElement {
         var dirty = false
         var currentAddress = ""
         val echoClient = SmartHomeActivity.echoClient
+
+        const val PREFERENCES = "christmasTree"
+        const val PREFERENCE_ADDRESS = "address"
+
+        // Last "calib:<leds>:<slotMs>" answer of the tree to a scan beacon command.
+        @Volatile var beaconLeds = 0
+        @Volatile var beaconSlotMs = 0
+        @Volatile var beaconReplyAt = 0L
+
+        /**
+         * Starts the scan beacon on the tree, or keeps it running: the tree stops it by itself
+         * a minute after the last call. Levels are 0..255 per colour.
+         */
+        fun beaconStart(red: Int, green: Int, blue: Int, slotMs: Int) {
+            if (currentAddress.isEmpty()) return
+            val message = "calibStart=".toByteArray(Charsets.US_ASCII) +
+                byteArrayOf(red.toByte(), green.toByte(), blue.toByte(), slotMs.toByte())
+            echoClient.send(message, currentAddress)
+        }
+
+        fun beaconStop() {
+            echoClient.send("calibStop", currentAddress)
+        }
     }
 
     lateinit var christmasTreeActivity: ChristmasTreeActivity
-    private val addresses = ArrayList<String>()
-    private var buttonCounter = 1
-    private val buttons = ArrayList<Button>()
-    var currentAddress = ""
 
-    init {
-
-    }
+    /** Controllers that answered the search so far. */
+    val addresses = ArrayList<String>()
 
     override fun refresh(address: InetAddress, received: String) {
-        val hostAddress = address.hostAddress
+        val hostAddress = address.hostAddress ?: return
         if (received.startsWith("LedStrip")) {
-            if (!addresses.contains(hostAddress)) {
-                addresses.add(hostAddress)
-                christmasTreeActivity.runOnUiThread { addButton(hostAddress) }
+            if (!::christmasTreeActivity.isInitialized) return
+            // The list is only touched on the UI thread, where the tree screen reads it.
+            christmasTreeActivity.runOnUiThread {
+                if (!addresses.contains(hostAddress)) addresses.add(hostAddress)
+                if (!christmasTreeActivity.isDestroyed) christmasTreeActivity.addController(hostAddress)
+            }
+        } else if (received.startsWith("calib:")) {
+            val parts = received.trim().split(':')
+            if (parts.size >= 3) {
+                beaconLeds = parts[1].toIntOrNull() ?: 0
+                beaconSlotMs = parts[2].toIntOrNull() ?: 0
+                beaconReplyAt = System.currentTimeMillis()
             }
         }
     }
 
-    private fun addButton(address: String) {
-        //set the properties for button
-        val button = Button(christmasTreeActivity)
-        button.layoutParams = Constraints.LayoutParams(Constraints.LayoutParams.WRAP_CONTENT, Constraints.LayoutParams.WRAP_CONTENT)
-        button.text = address.substring(address.length - 3)
-        button.id = buttonCounter++
-        button.setOnClickListener {
-            ChristmasStrip.currentAddress = address;
-        }
-
-        val layoutParams = button.layoutParams as ConstraintLayout.LayoutParams
-        val size = buttons.size
-        if (size == 0) {
-            layoutParams.topToBottom = christmasTreeActivity.binding.christmasRotationZ.id
-        } else {
-            if (size>=4) {
-                layoutParams.topToBottom = buttons[size - 4].id
-                layoutParams.leftToLeft = buttons[size - 4].id
-            }
-            else {
-                layoutParams.topToBottom = christmasTreeActivity.binding.christmasRotationZ.id
-                layoutParams.leftToRight = buttons[size - 1].id
-            }
-        }
-        //button.layoutParams = ConstraintLayout.LayoutParams(20, 10)
-        this.buttons.add(button)
-        //add button to the layout
-        christmasTreeActivity.binding.layout.addView(button)
-        currentAddress = address
-        println("button added")
+    /** Selects the strip that was picked the last time, if any. */
+    fun restoreAddress() {
+        if (ChristmasStrip.currentAddress.isNotEmpty()) return
+        ChristmasStrip.currentAddress = christmasTreeActivity
+            .getSharedPreferences(PREFERENCES, android.content.Context.MODE_PRIVATE)
+            .getString(PREFERENCE_ADDRESS, "") ?: ""
     }
 
-    fun christmasHorizontal() {
-        println("christmasHorizontal.")
-        echoClient.send("christmasHorizontal", ChristmasStrip.currentAddress)
+    /** Switches the tree's lights off. */
+    fun off() {
+        echoClient.send("off", ChristmasStrip.currentAddress)
     }
 
-    fun christmasVertical() {
-        println("christmasVertical.")
-        echoClient.send("christmasVertical", ChristmasStrip.currentAddress)
+    /** Starts an effect by its command name: one of the 3D effects or an older Christmas one. */
+    fun treeEffect(command: String) {
+        echoClient.send(command, ChristmasStrip.currentAddress)
     }
 
-    fun christmasZ() {
-        println("christmasZ.")
-        echoClient.send("christmasZ", ChristmasStrip.currentAddress)
+    /** Sets the pace of the running effect: the controller's wait time, 1 (fast) to 100 (slow). */
+    fun treeSpeed(waitTime: Int) {
+        echoClient.send("speed=".toByteArray() + waitTime.coerceIn(1, 100).toByte(), ChristmasStrip.currentAddress)
     }
 
-    fun christmasSevenH() {
-        println("christmasSevenH.")
-        echoClient.send("christmasSevenH", ChristmasStrip.currentAddress)
+    /** Sets how many bands, arms or particles the running effect shows, 1 to 10. */
+    fun treeDensity(divisor: Int) {
+        echoClient.send("divide=".toByteArray() + divisor.coerceIn(1, 10).toByte(), ChristmasStrip.currentAddress)
     }
 
-    fun christmasRotationY() {
-        println("christmasRotationY.")
-        echoClient.send("christmasRotationY", ChristmasStrip.currentAddress)
-    }
-
-    fun christmasRotationX() {
-        println("christmasRotationX.")
-        echoClient.send("christmasRotationX", ChristmasStrip.currentAddress)
-    }
-
-    fun christmasRotationZ() {
-        println("christmasRotationZ.")
-        echoClient.send("christmasRotationZ", ChristmasStrip.currentAddress)
-    }
-
-    fun christmasSmoothRotationY() {
-        println("christmasSmoothRotationY.")
-        echoClient.send("christmasSmoothRotationY", ChristmasStrip.currentAddress)
-    }
-
-    fun christmasSmoothRotationX() {
-        println("christmasSmoothRotationX.")
-        echoClient.send("christmasSmoothRotationX", ChristmasStrip.currentAddress)
-    }
-
-    fun christmasSmoothRotationZ() {
-        println("christmasSmoothRotationZ.")
-        echoClient.send("christmasSmoothRotationZ", ChristmasStrip.currentAddress)
-    }
     fun detect() {
         println("Detect called.")
         echoClient.sendBroadCast("Detect")

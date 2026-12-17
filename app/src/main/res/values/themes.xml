@@ -24,4 +24,24 @@
     <style name="Theme.SmartHome.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
 
     <style name="Theme.SmartHome.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
+
+    <!-- Christmas tree and tree scan: dark, because they are used in a dim room beside the lit tree. -->
+    <style name="Theme.SmartHome.Tree" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/tree_candle</item>
+        <item name="colorOnPrimary">@color/tree_fir</item>
+        <item name="colorPrimaryContainer">@color/tree_moss</item>
+        <item name="colorOnPrimaryContainer">@color/tree_snow</item>
+        <item name="colorSecondary">@color/tree_moss</item>
+        <item name="colorOnSecondary">@color/tree_snow</item>
+        <item name="colorSurface">@color/tree_needle</item>
+        <item name="colorOnSurface">@color/tree_snow</item>
+        <item name="colorSurfaceVariant">@color/tree_moss</item>
+        <item name="colorOnSurfaceVariant">@color/tree_snow_dim</item>
+        <item name="colorOutline">@color/tree_moss</item>
+        <item name="colorError">@color/tree_berry</item>
+        <item name="android:windowBackground">@color/tree_fir</item>
+        <item name="android:statusBarColor">@color/tree_fir</item>
+        <item name="android:navigationBarColor">@color/tree_fir</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
 </resources>

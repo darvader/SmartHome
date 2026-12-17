@@ -18,6 +18,9 @@ import com.darvader.smarthome.databinding.ActivitySmartHomeBinding
 import com.darvader.smarthome.ledstrip.LedStrip
 import com.darvader.smarthome.ledstrip.LedStripActivity
 import com.darvader.smarthome.ledstrip.christmas.ChristmasTreeActivity
+import com.darvader.smarthome.ledstrip.christmas.TreeEffects
+import com.darvader.smarthome.ledstrip.christmas.TreeShape
+import com.darvader.smarthome.ledstrip.christmas.scan.TreeStore
 import com.darvader.smarthome.livingroomlight.LightsActivity
 import com.darvader.smarthome.matrix.activity.LedMatrixActivity
 
@@ -139,7 +142,19 @@ class SmartHomeActivity : AppCompatActivity() {
         }
 
         binding.allOff.setOnClickListener { allOff() }
+        binding.christmasTreePicture.effect = TreeEffects.byCommand("treeSpiralRainbow")
 
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // The tree card shows the tree as it was last scanned.
+        val model = TreeStore.load(this)
+        // Hundreds of real lights need smaller dots than the stand-in tree.
+        binding.christmasTreePicture.dotDp = if (model != null) 0.9f else 2.2f
+        binding.christmasTreePicture.shape = if (model != null) TreeShape.fromModel(model) else TreeShape.cone(90)
+        binding.christmasTreeNote.text =
+            if (model != null) getString(R.string.tree_scanned, model.measuredCount, model.count) else getString(R.string.tree_home_note)
     }
 
     private fun allPermissionsGranted() = REQUIRED_PERMISSIONS.all {

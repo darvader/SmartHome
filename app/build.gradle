@@ -116,6 +116,9 @@ dependencies {
     implementation "androidx.camera:camera-lifecycle:$camerax_version"
     implementation "androidx.camera:camera-view:$camerax_version"
 
+    // ARCore - camera pose tracking for the Christmas tree scan
+    implementation 'com.google.ar:core:1.50.0'
+
     // OkHttp - Compatible version for Kotlin 2.0.21
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     implementation 'org.slf4j:slf4j-simple:2.0.17'

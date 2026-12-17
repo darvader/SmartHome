@@ -12,41 +12,56 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Header -->
+        <!-- Christmas tree: the tree as its lights, leading to its own screen -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/christmasTree"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
+            android:layout_marginBottom="16dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/tree_fir"
             app:cardCornerRadius="16dp"
-            app:cardElevation="2dp"
-            app:cardBackgroundColor="@color/primary_container">
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
 
-                <TextView
-                    android:layout_width="match_parent"
+                <com.darvader.smarthome.ledstrip.christmas.TreeDotsView
+                    android:id="@+id/christmasTreePicture"
+                    android:layout_width="96dp"
+                    android:layout_height="128dp"
+                    android:importantForAccessibility="no" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="Smart Home Control"
-                    android:textSize="24sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/on_primary_container"
-                    android:gravity="center" />
+                    android:layout_marginStart="16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Control your smart devices"
-                    android:textSize="14sp"
-                    android:textColor="@color/on_primary_container"
-                    android:gravity="center"
-                    android:layout_marginTop="4dp" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="serif"
+                        android:text="@string/tree_title"
+                        android:textColor="@color/tree_snow"
+                        android:textSize="24sp" />
 
+                    <TextView
+                        android:id="@+id/christmasTreeNote"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/tree_snow_dim"
+                        android:textSize="14sp" />
+                </LinearLayout>
             </LinearLayout>
-
         </com.google.android.material.card.MaterialCardView>
 
         <!-- LED Control Section -->
@@ -141,37 +156,29 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:layout_marginBottom="12dp">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/christmasTree"
-                        android:layout_width="0dp"
-                        android:layout_height="56dp"
-                        android:layout_weight="1"
-                        android:layout_marginEnd="8dp"
-                        android:text="Christmas Tree"
-                        android:textSize="14sp"
-                        style="@style/Widget.Material3.Button.UnelevatedButton" />
+                    android:layout_marginBottom="0dp">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/circulationPump"
                         android:layout_width="0dp"
                         android:layout_height="56dp"
                         android:layout_weight="1"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="8dp"
                         android:text="Pump"
                         android:textSize="14sp"
                         style="@style/Widget.Material3.Button.UnelevatedButton" />
 
-                </LinearLayout>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/booster"
+                        android:layout_width="0dp"
+                        android:layout_height="56dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="8dp"
+                        android:text="Booster"
+                        android:textSize="14sp"
+                        style="@style/Widget.Material3.Button.UnelevatedButton" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/booster"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:text="Booster"
-                    android:textSize="14sp"
-                    style="@style/Widget.Material3.Button.UnelevatedButton" />
+                </LinearLayout>
 
             </LinearLayout>
 
