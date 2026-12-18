@@ -25,8 +25,8 @@
     <string name="hello_first_fragment">Hello first fragment</string>
     <string name="hello_second_fragment">Hello second fragment. Arg: %1$s</string>
     <string name="scan_start">Start scan</string>
-    <string name="scan_stop">Stop scan</string>
-    <string name="scan_record_video">Record video</string>
+    <string name="scan_stop">Finish now</string>
+    <string name="scan_record_video">Record this scan for fault-finding</string>
     <!-- Christmas tree -->
     <string name="tree_title">Christmas tree</string>
     <string name="tree_off">Lights off</string>
@@ -47,10 +47,10 @@
     <string name="tree_home_note">Light effects, and a scan that measures where every light hangs</string>
     <!-- Tree scan -->
     <string name="scan_title_idle">Scan the tree</string>
-    <string name="scan_note_idle">Stand where you see the whole tree, about two metres away. A lit room helps the phone keep its bearings.</string>
+    <string name="scan_note_idle">Start, then walk around the tree. Each light stops blinking and turns yellow once the phone knows where it hangs. The scan ends by itself when none is left blinking.</string>
     <string name="scan_title_starting">Starting…</string>
-    <string name="scan_title_progress">%1$d of %2$d lights placed</string>
-    <string name="scan_note_walk">Walk slowly around the tree. %1$d lights recognised so far.</string>
+    <string name="scan_title_progress">%1$d of %2$d lights found</string>
+    <string name="scan_note_walk">Lights that still blink have not been found. Point the phone at them and move slowly around them.</string>
     <string name="scan_note_lost">The phone lost its position (%1$s). Hold still for a moment, then move more slowly.</string>
     <string name="scan_note_silent">The tree at %1$s does not answer. Is it switched on?</string>
     <string name="scan_title_replay">Replaying a recorded scan</string>

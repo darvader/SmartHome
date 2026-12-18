@@ -85,11 +85,11 @@ class TreeModel(
 /** Turns solved positions in scan coordinates into a [TreeModel]. */
 object TreeFrame {
     /** How many strip positions away a neighbour may be to vouch for an LED. */
-    private const val REACH = 4
+    private const val REACH = 3
     /** Neighbours on the strip cannot be further apart than the wire between them, with slack. */
-    private const val SLACK = 1.25
-    private const val PITCH_QUANTILE = 0.9
-    private const val SLACK_M = 0.03
+    private const val SLACK = 1.4
+    private const val PITCH_QUANTILE = 0.75
+    private const val SLACK_M = 0.04
     private const val BOTTOM_QUANTILE = 0.03
 
     /**
@@ -113,21 +113,21 @@ object TreeFrame {
         steps.sort()
         val spacing = steps[((steps.size - 1) * PITCH_QUANTILE).toInt()]
 
-        // Drop positions that no neighbour on the strip can vouch for.
+        // Drop positions that their neighbours on the strip contradict: further away from most
+        // of them than the wire allows. One on a single short sighting needs a neighbour's support.
         var rejected = 0
         repeat(2) {
             val bad = ArrayList<Int>()
             for (i in 0 until n) {
                 val pi = p[i] ?: continue
-                var neighbours = 0
-                var vouched = false
+                var agree = 0
+                var contradict = 0
                 for (j in maxOf(0, i - REACH)..minOf(n - 1, i + REACH)) {
                     val pj = p[j]
                     if (j == i || pj == null || weak[j]) continue
-                    neighbours++
-                    if (Vec.distance(pi, pj) <= spacing * SLACK * abs(i - j) + SLACK_M) vouched = true
+                    if (Vec.distance(pi, pj) <= spacing * SLACK * abs(i - j) + SLACK_M) agree++ else contradict++
                 }
-                if (!vouched && (weak[i] || neighbours > 0)) bad.add(i)
+                if (contradict > agree || (weak[i] && agree == 0)) bad.add(i)
             }
             for (i in bad) p[i] = null
             rejected += bad.size

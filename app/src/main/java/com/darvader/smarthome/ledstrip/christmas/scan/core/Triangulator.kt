@@ -4,8 +4,15 @@ import kotlin.math.acos
 import kotlin.math.sqrt
 import kotlin.math.tan
 
-/** Sight lines towards one LED: where the camera was and in which direction the LED appeared. */
-class RayBundle {
+/**
+ * Sight lines towards one LED: where the camera was and in which direction the LED appeared.
+ * With a [capacity] the bundle thins itself out when full (every second line goes, and from then
+ * on only every second new one is taken), so a long scan cannot fill the memory.
+ */
+class RayBundle(private val capacity: Int = Int.MAX_VALUE) {
+    private var stride = 1
+    private var offered = 0
+
     var size = 0
         private set
     var o = DoubleArray(6 * 3)
@@ -18,6 +25,20 @@ class RayBundle {
         private set
 
     fun add(origin: DoubleArray, direction: DoubleArray, trackId: Int, matched: Int) {
+        if (offered++ % stride != 0) return
+        if (size >= capacity) {
+            val kept = (size + 1) / 2
+            for (i in 0 until kept) {
+                for (a in 0 until 3) {
+                    o[i * 3 + a] = o[i * 6 + a]
+                    d[i * 3 + a] = d[i * 6 + a]
+                }
+                track[i] = track[i * 2]
+                strength[i] = strength[i * 2]
+            }
+            size = kept
+            stride *= 2
+        }
         if (size == track.size) {
             val n = size * 2
             o = o.copyOf(n * 3)
@@ -32,6 +53,29 @@ class RayBundle {
         track[size] = trackId
         strength[size] = matched
         size++
+    }
+
+    /** An independent bundle with the same lines and no capacity. */
+    fun copy(): RayBundle {
+        val c = RayBundle()
+        c.o = o.copyOf()
+        c.d = d.copyOf()
+        c.track = track.copyOf()
+        c.strength = strength.copyOf()
+        c.size = size
+        return c
+    }
+
+    fun addAll(other: RayBundle) {
+        val origin = DoubleArray(3)
+        val direction = DoubleArray(3)
+        for (i in 0 until other.size) {
+            for (a in 0 until 3) {
+                origin[a] = other.o[i * 3 + a]
+                direction[a] = other.d[i * 3 + a]
+            }
+            add(origin, direction, other.track[i], other.strength[i])
+        }
     }
 }
 
@@ -70,6 +114,13 @@ class Triangulator {
     private var inlier = BooleanArray(64)
 
     fun solve(b: RayBundle): LedSolution? {
+        val first = solve(b, inlierDeg)
+        // Sight lines that agree only loosely are often two groups, taken minutes apart while the
+        // phone's sense of position drifted: look for the tighter group.
+        return if (first == null && lastReject == "rms") solve(b, inlierDeg / 2) else first
+    }
+
+    private fun solve(b: RayBundle, inlierDeg: Double): LedSolution? {
         val n = b.size
         lastReject = "few rays"
         if (n < minRays) return null

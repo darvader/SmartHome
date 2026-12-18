@@ -136,6 +136,7 @@ class ScanPipelineTest {
             worst = maxOf(worst, Vec.distance(doubleArrayOf(s.x, s.y, s.z), ledPosition(led)))
         }
         assertTrue("solved $solved of $leds", solved >= leds - 2)
+        assertTrue("located ${solution.locatedCount} of $leds", solution.locatedCount >= leds - 4)
         assertTrue("worst error $worst m", worst < 0.01)
     }
 

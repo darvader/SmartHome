@@ -46,9 +46,14 @@ class BeaconClock(slotMs: Int) {
             hasBase = true
         }
         val now = (frame.tNs - baseNs).toDouble()
+        // Lights that are steady white (already located) or colourless do not count either way.
         var greens = 0
-        for (b in frame.blobs) if (b.cls == Cls.GREEN) greens++
-        if (greens >= MIN_GREEN && greens * 4 >= frame.blobs.size) {
+        var coloured = 0
+        for (b in frame.blobs) {
+            if (b.cls == Cls.GREEN) greens++
+            if (b.cls != Cls.AMBIGUOUS) coloured++
+        }
+        if (greens >= MIN_GREEN && greens * 2 >= coloured) {
             for (b in frame.blobs) {
                 if (b.cls != Cls.GREEN) continue
                 val t = (frame.timeOfRow(b.v) - baseNs).toDouble()
@@ -58,6 +63,8 @@ class BeaconClock(slotMs: Int) {
                 }
                 val k = ((t - centre0) / cycleNs).roundToLong()
                 if (k < 0 || k >= MAX_CYCLES) continue
+                // Once the rhythm is known, green outside the green slot is something else.
+                if (cyclesUsed >= 3 && Math.abs(t - (centre0 + k * cycleNs)) > nominalSlotNs) continue
                 val index = k.toInt()
                 if (index >= sum.size) {
                     val size = maxOf(sum.size * 2, index + 1)
@@ -125,6 +132,9 @@ class BeaconClock(slotMs: Int) {
      */
     fun slot(tNs: Long): Double = ((tNs - baseNs) - centre0) / (cycleNs / BeaconCode.SLOTS) + 0.5
 
+    /** Seconds between the last green slot the clock used and camera time [tNs]. */
+    fun secondsSinceGreen(tNs: Long): Double = ((tNs - baseNs) - lastGreenNs) / 1e9
+
     /** Slot number when the whole interval [fromNs, toNs] lies inside one slot, otherwise [NO_SLOT]. */
     fun cleanSlot(fromNs: Long, toNs: Long): Long {
         val a = floor(slot(fromNs))
@@ -134,7 +144,7 @@ class BeaconClock(slotMs: Int) {
 
     companion object {
         const val NO_SLOT = Long.MIN_VALUE
-        private const val MIN_GREEN = 5
+        private const val MIN_GREEN = 3
         private const val MAX_CYCLES = 100_000L
         private const val MAX_RATE_ERROR = 3e-4
     }

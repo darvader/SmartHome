@@ -54,6 +54,15 @@ class ChristmasStrip() : HomeElement {
             echoClient.send(message, currentAddress)
         }
 
+        /**
+         * Tells the tree which LEDs the scan has located (bit i & 7 of byte i / 8 for LED i);
+         * those stop blinking, so the ones still blinking are the ones left to find.
+         */
+        fun beaconFound(mask: ByteArray) {
+            if (currentAddress.isEmpty()) return
+            echoClient.send("calibFound=".toByteArray(Charsets.US_ASCII) + mask, currentAddress)
+        }
+
         fun beaconStop() {
             echoClient.send("calibStop", currentAddress)
         }

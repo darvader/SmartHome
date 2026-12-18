@@ -121,6 +121,44 @@ class TrackDecoder(private val code: BeaconCode, private val clock: BeaconClock)
         return out
     }
 
+    /**
+     * Recognises a track that is too short for [decode] among a few [candidates] (the first
+     * [count] entries): the LEDs that are expected where the track is. Returns the one candidate
+     * whose codeword fits every slot of the track, provided the track shows both colours and at
+     * least [minSlots] data slots; null when none or more than one fits.
+     */
+    fun assist(track: Track.Samples, frames: List<FrameObs>, candidates: IntArray, count: Int, minSlots: Int): Segment? {
+        if (!clock.locked || track.size == 0) return null
+        val m = buildSlots(track, frames)
+        var reds = 0
+        var blues = 0
+        for (k in 0 until m) {
+            when (slotSym[k]) {
+                RED -> reds++
+                BLUE -> blues++
+                CONFLICT -> return null
+            }
+        }
+        if (reds == 0 || blues == 0 || reds + blues < minSlots) return null
+        var best = -1
+        for (c in 0 until count) {
+            val word = code.words[candidates[c]]
+            var fits = true
+            for (k in 0 until m) {
+                val sym = slotSym[k]
+                if (sym == UNKNOWN) continue
+                val pos = Math.floorMod(slotN[k], BeaconCode.SLOTS.toLong()).toInt()
+                fits = if (pos == 0) sym == GREEN else sym != GREEN && (((word shr (pos - 1)) and 1) == 1) == (sym == RED)
+                if (!fits) break
+            }
+            if (!fits) continue
+            if (best >= 0) return null
+            best = candidates[c]
+        }
+        if (best < 0) return null
+        return Segment(0, track.size, best, reds + blues, NONE)
+    }
+
     /** Groups the samples into slots and gives each slot its symbol. Returns the number of slots. */
     private fun buildSlots(track: Track.Samples, frames: List<FrameObs>): Int {
         if (slotN.size < track.size) {
@@ -166,6 +204,7 @@ class TrackDecoder(private val code: BeaconCode, private val clock: BeaconClock)
 
     private companion object {
         val RED = Cls.RED.toByte()
+        val BLUE = Cls.BLUE.toByte()
         val GREEN = Cls.GREEN.toByte()
         const val UNKNOWN: Byte = 8
         const val CONFLICT: Byte = 9

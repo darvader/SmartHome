@@ -26,6 +26,7 @@ class ReplayTest {
             SessionLog.read(reader) { frames.add(it) }
         }
         val pipeline = ScanPipeline(header.int("leds", 550), header.int("slotMs", 133))
+        pipeline.keepTracks = true
         System.getenv("SCAN_GATE")?.let { pipeline.tracker.gatePx = it.toDouble() }
         System.getenv("SCAN_MISSED")?.let { pipeline.tracker.maxMissed = it.toInt() }
         System.getenv("SCAN_POSE_MS")?.let { pipeline.poseTimeNs = (it.toDouble() * 1e6).toLong() }
@@ -41,7 +42,7 @@ class ReplayTest {
             labelled += leds.count { it >= 0 }
             if (i % 150 == 149) {
                 val s = pipeline.solve()
-                say("frame ${i + 1}: live identified ${pipeline.liveIdentified}, solved ${s.solved}, depth ${"%.2f".format(Locale.US, pipeline.tracker.sceneDepth)}")
+                say("frame ${i + 1}: live identified ${pipeline.liveIdentified}, solved ${s.solved}, located ${s.locatedCount}, depth ${"%.2f".format(Locale.US, pipeline.tracker.sceneDepth)}")
             }
         }
         val perFrameMs = (System.nanoTime() - started) / 1e6 / frames.size
@@ -100,7 +101,7 @@ class ReplayTest {
         }
 
         val solution = pipeline.solve()
-        say("solution: identified ${solution.identified}, solved ${solution.solved}, rays ${solution.rays}")
+        say("solution: identified ${solution.identified}, solved ${solution.solved}, located ${solution.locatedCount}, rays ${solution.rays}")
         val solved = solution.leds.filterNotNull()
         if (solved.isNotEmpty()) {
             val rms = solved.map { it.rmsDeg }.sorted()
@@ -112,7 +113,7 @@ class ReplayTest {
         }
         // Why identified LEDs were not solved.
         val reasons = HashMap<String, Int>()
-        for (b in pipeline.collectRays().first) {
+        for (b in pipeline.collectRays()) {
             if (b != null && pipeline.triangulator.solve(b) == null) reasons.merge(pipeline.triangulator.lastReject, 1, Int::plus)
         }
         say("not solved because: $reasons")
@@ -159,6 +160,7 @@ class ReplayTest {
             seg.append("${t.id},${s.led},${s.from},${s.to},${s.matched},${s.bad.size / 2},${t.frame[s.from]},${t.frame[s.to - 1]}\n")
         }
         File(outDir, "replay_segments.csv").writeText(seg.toString())
+        File(outDir, "replay_scan_report.txt").writeText(pipeline.report())
         File(outDir, "replay_report.txt").writeText(out.toString())
         println(out)
     }

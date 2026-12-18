@@ -89,6 +89,8 @@ class TreeScanActivity : AppCompatActivity() {
     // The scan itself. The pipeline is created on the vision thread once the LED count is known.
     @Volatile private var pipeline: ScanPipeline? = null
     @Volatile private var solution: ScanSolution? = null
+    /** Located LEDs as last sent to the tree, one bit each. */
+    @Volatile private var foundMask: ByteArray? = null
     @Volatile private var scanStartedAt = 0L
     private var solverThread: Thread? = null
     /** The finished map of the last scan, ready to upload. */
@@ -99,6 +101,8 @@ class TreeScanActivity : AppCompatActivity() {
     @Volatile private var dropped = 0
     @Volatile private var stats = "Starting camera…"
     @Volatile private var trackingText = ""
+    /** Where the detector currently sees red, blue and green; for the scan report. */
+    @Volatile private var colourText = ""
     /** Why ARCore does not know where the phone is, or null while it does. */
     @Volatile private var trackingLost: TrackingFailureReason? = null
     /** True between Stop and the result. */
@@ -374,6 +378,7 @@ class TreeScanActivity : AppCompatActivity() {
             val started = System.nanoTime()
             detector.detect(frame.y, frame.u, frame.v, frame.width, frame.height, blobs)
             detectNs += System.nanoTime() - started
+            colourText = "${detector.colours.centreDeg(Cls.RED).toInt()}/${detector.colours.centreDeg(Cls.BLUE).toInt()}/${detector.colours.centreDeg(Cls.GREEN).toInt()}"
 
             var leds: IntArray? = null
             if (scanning) {
@@ -449,7 +454,21 @@ class TreeScanActivity : AppCompatActivity() {
                 return
             }
             val current = pipeline ?: continue
-            if (scanning) solution = current.solve()
+            if (!scanning) return
+            val result = current.solve()
+            solution = result
+            // The tree stops blinking the LEDs that are located.
+            val mask = ByteArray((current.numLeds + 7) / 8)
+            for (i in 0 until current.numLeds) {
+                if (result.located[i]) mask[i shr 3] = (mask[i shr 3].toInt() or (1 shl (i and 7))).toByte()
+            }
+            foundMask = mask
+            if (replayFile == null) ChristmasStrip.beaconFound(mask)
+            // Nothing left to find: the scan is done.
+            if (result.locatedCount == current.numLeds) {
+                ui.post { if (scanning) stopScan() }
+                return
+            }
         }
     }
 
@@ -459,7 +478,7 @@ class TreeScanActivity : AppCompatActivity() {
         override fun run() {
             val recording = recorder
             val current = pipeline
-            val placed = solution?.leds?.count { it != null } ?: 0
+            val placed = solution?.locatedCount ?: 0
             val lost = trackingLost
             val silent = scanning && replayFile == null && treeIsSilent()
 
@@ -482,7 +501,7 @@ class TreeScanActivity : AppCompatActivity() {
                 silent -> getString(R.string.scan_note_silent, ChristmasStrip.currentAddress)
                 scanning && lost != null -> getString(R.string.scan_note_lost, reasonText(lost))
                 scanning && replayFile != null -> getString(R.string.scan_title_replay)
-                scanning -> getString(R.string.scan_note_walk, current?.liveIdentified ?: 0)
+                scanning -> getString(R.string.scan_note_walk)
                 else -> getString(R.string.scan_note_idle)
             }
 
@@ -522,6 +541,8 @@ class TreeScanActivity : AppCompatActivity() {
         override fun run() {
             if (!scanning) return
             sendBeacon()
+            // Repeated in case the tree missed it: the messages are not acknowledged.
+            foundMask?.let { ChristmasStrip.beaconFound(it) }
             ui.postDelayed(this, KEEPALIVE_MS)
         }
     }
@@ -560,14 +581,20 @@ class TreeScanActivity : AppCompatActivity() {
         ChristmasStrip.beaconLeds = 0
         pipeline = null
         solution = null
+        foundMask = null
         model = null
         binding.scanResult.visibility = View.GONE
         scanStartedAt = System.currentTimeMillis()
-        recorder = SessionRecorder(
-            File(directory, "$name.log.gz"),
-            linkedMapOf("version" to 1, "slotMs" to SLOT_MS, "level" to level, "camera" to cameraConfigText.replace(' ', '_')),
-        )
         val replay = replayFile
+        // A scan may take many minutes; it is only written to disk when asked for.
+        recorder = if (replay != null || binding.scanRecordVideo.isChecked) {
+            SessionRecorder(
+                File(directory, "$name.log.gz"),
+                linkedMapOf("version" to 1, "slotMs" to SLOT_MS, "level" to level, "camera" to cameraConfigText.replace(' ', '_')),
+            )
+        } else {
+            null
+        }
         if (replay == null && binding.scanRecordVideo.isChecked) {
             try {
                 val video = File(directory, "$name.mp4")
@@ -625,6 +652,13 @@ class TreeScanActivity : AppCompatActivity() {
             val start = done.firstPosition()
             val tree = if (start != null) TreeFrame.build(result.leds, start) else null
             if (tree != null) TreeStore.save(this, tree)
+            // What the scan knew about every light, for finding out later why one was missed.
+            try {
+                File(File(filesDir, "scans").apply { mkdirs() }, "last_scan_report.txt")
+                    .writeText("colours red/blue/green at $colourText degrees\n" + done.report())
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not write the scan report", e)
+            }
             ui.post {
                 working = false
                 solution = result

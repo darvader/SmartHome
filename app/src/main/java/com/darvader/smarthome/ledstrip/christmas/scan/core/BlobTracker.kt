@@ -24,7 +24,17 @@ class Track(val id: Int) {
     internal var resU = 0.0
     internal var resV = 0.0
 
+    private var coloured = false
+
     internal fun add(frameIndex: Int, blob: Blob) {
+        // A light that never shows a colour is not blinking the beacon (a lamp, a reflection, an
+        // LED that is already located): it is followed, so nothing else takes its blob, but
+        // not remembered.
+        if (blob.cls != Cls.AMBIGUOUS) coloured = true
+        if (!coloured && size >= COLOURLESS_SAMPLES) {
+            lastFrame = frameIndex
+            return
+        }
         if (size == frame.size) {
             val n = size * 2
             frame = frame.copyOf(n)
@@ -42,6 +52,10 @@ class Track(val id: Int) {
 
     /** A consistent view of the samples so far; the arrays are never modified below [Samples.size]. */
     fun samples() = Samples(id, size, frame, u, v, cls)
+
+    private companion object {
+        const val COLOURLESS_SAMPLES = 8
+    }
 
     class Samples(val id: Int, val size: Int, val frame: IntArray, val u: FloatArray, val v: FloatArray, val cls: ByteArray)
 }
