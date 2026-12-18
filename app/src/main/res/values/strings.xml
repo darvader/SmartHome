@@ -37,6 +37,7 @@
     <string name="tree_not_scanned">Not scanned yet. This is a stand-in tree.</string>
     <string name="tree_speed">Speed</string>
     <string name="tree_amount_unused">Nothing to adjust</string>
+    <string name="tree_section_festive">Festive</string>
     <string name="tree_section_shapes">Shapes in space</string>
     <string name="tree_section_rainbows">Rainbows, wheels and beams</string>
     <string name="tree_searching">Looking for the tree on the Wi-Fi…</string>

@@ -80,6 +80,20 @@ class TreeEffect(
 }
 
 object TreeEffects {
+    /** Christmas moods: candles, glitter, ornaments, and a few shows. */
+    val festive = listOf(
+        TreeEffect("treeCandles", "Candlelight", "Flicker", 4, 0f, ::candles),
+        TreeEffect("treeTwinkle", "Twinkle", "Sparkles", 4, 0.5f, ::twinkle),
+        TreeEffect("treeBaubles", "Baubles", "Baubles", 3, 6f, ::baubles),
+        TreeEffect("treeRibbon", "Golden ribbon", "Turns", 3, 0f, ::ribbon),
+        TreeEffect("treeStarShower", "Star shower", "Bands", 2, 0.4f, ::starShower),
+        TreeEffect("treeComets", "Comets", "Comets", 3, 2.2f, ::comets),
+        TreeEffect("treeAurora", "Northern lights", "Detail", 2, 0f, ::aurora),
+        TreeEffect("treeOcean", "Ocean", "Water level", 4, 0f, ::ocean),
+        TreeEffect("treeHeartbeat", "Heartbeat", "Colour", 1, 0.25f, ::heartbeat),
+        TreeEffect("treeLava", "Lava lamp", "Detail", 2, 0f, ::lava),
+    )
+
     /** Effects that use the measured positions as a volume. */
     val shapes = listOf(
         TreeEffect("treePlane", "Sweep", "Band width", 2, 3.4f, ::plane),
@@ -107,7 +121,7 @@ object TreeEffects {
         TreeEffect("christmasSmoothRotationX", "Beam, from the side", "Colour repeats", 0, 0f) { s, t, n, o -> beam(s, t, n, o, 2, 1) },
     )
 
-    val all = shapes + rainbows
+    val all = festive + shapes + rainbows
 
     fun byCommand(command: String?): TreeEffect? = all.firstOrNull { it.command == command }
 
@@ -315,6 +329,169 @@ object TreeEffects {
                 val v = shell * exp(-1.3f * since) * sparkle
                 out[i] = rgb(cr * v, cg * v, cb * v)
             }
+        }
+    }
+
+    // ---------- festive ----------
+
+    private fun candles(s: TreeShape, t: Float, amount: Int, out: IntArray) {
+        val restless = amount.coerceIn(1, 8) / 8f
+        for (i in 0 until s.count) {
+            var flame = 0.55f + 0.45f * noise(i * 1.7f, t * 2.2f, 3f)
+            flame *= 0.75f + 0.25f * noise(i * 0.9f + 40f, t * 7f, 9f)
+            val v = 1f - restless * (1f - flame)
+            out[i] = rgb(v, v * 0.55f, v * 0.12f)
+        }
+    }
+
+    private fun twinkle(s: TreeShape, t: Float, amount: Int, out: IntArray) {
+        val share = 0.04f * amount.coerceIn(1, 10)
+        for (i in 0 until s.count) {
+            val phase = t / 1.2f + hash(i, 7, 1)
+            val k = floor(phase).toInt()
+            var sparkle = 0f
+            if (hash(i, k, 2) < share) {
+                val e = sin(Math.PI.toFloat() * (phase - k))
+                sparkle = e * e
+            }
+            out[i] = rgb(0.10f + sparkle, 0.06f + 0.9f * sparkle, 0.02f + 0.6f * sparkle)
+        }
+    }
+
+    private val baubleColours = arrayOf(
+        floatArrayOf(1f, 0f, 0f), floatArrayOf(1f, 0.65f, 0.05f), floatArrayOf(0.05f, 0.2f, 1f),
+        floatArrayOf(0.8f, 0.8f, 0.9f), floatArrayOf(0.9f, 0f, 0.5f), floatArrayOf(0f, 0.8f, 0.7f),
+    )
+
+    private fun baubles(s: TreeShape, t: Float, amount: Int, out: IntArray) {
+        val period = 12f
+        val count = 6 + 2 * amount.coerceIn(1, 8)
+        val epoch = floor(t / period).toInt()
+        val within = t - epoch * period
+        val fade = smooth(within / 1.5f) * smooth((period - within) / 1.5f)
+        val centres = IntArray(count) { (hash(it, epoch, 5) * (s.count - 1)).toInt() }
+        for (i in 0 until s.count) {
+            var r = 0f
+            var g = 0.10f
+            var b = 0.02f
+            for (k in 0 until count) {
+                val c = centres[k]
+                val d = distance(s, i, s.x[c], s.y[c], s.z[c])
+                if (d > 0.2f) continue
+                val glow = gauss(d, 0.07f) * fade
+                val colour = baubleColours[k % 6]
+                r += colour[0] * glow
+                g += colour[1] * glow
+                b += colour[2] * glow
+            }
+            out[i] = rgb(r, g, b)
+        }
+    }
+
+    private fun ribbon(s: TreeShape, t: Float, amount: Int, out: IntArray) {
+        val turns = amount.coerceIn(1, 6)
+        val tick = (t * 8f).toInt()
+        for (i in 0 until s.count) {
+            val p = fract(s.angle[i] + turns * s.y[i] - t * 0.08f)
+            val band = smooth((0.09f - abs(p - 0.5f)) / 0.04f + 0.5f)
+            val sparkle = if (band > 0.5f && hash(i, tick, 3) > 0.92f) 1f else 0f
+            out[i] = rgb(band + sparkle, 0.16f * (1f - band) + 0.62f * band + sparkle, 0.03f * (1f - band) + 0.08f * band + sparkle)
+        }
+    }
+
+    private fun aurora(s: TreeShape, t: Float, amount: Int, out: IntArray) {
+        val scale = 0.6f + 0.4f * amount.coerceIn(1, 6)
+        for (i in 0 until s.count) {
+            val x = s.x[i] * scale
+            val y = s.y[i]
+            val z = s.z[i] * scale
+            val curtain = noise(x * 2.5f + t * 0.15f, y * scale * 1.2f - t * 0.08f, z * 2.5f)
+            val tint = noise(x * 1.5f, y * scale * 2f + t * 0.1f, z * 1.5f + 5f)
+            val v = smooth((curtain - 0.35f) * 2.5f) * (0.35f + 0.65f * y)
+            val colour = hue(0.33f + 0.45f * tint, v)
+            out[i] = colour or ((0.02f * 255f).toInt())
+        }
+    }
+
+    private fun comets(s: TreeShape, t: Float, amount: Int, out: IntArray) {
+        val count = amount.coerceIn(1, 6)
+        for (i in 0 until s.count) {
+            val y = s.y[i]
+            var r = 0f
+            var g = 0f
+            var b = 0.02f
+            for (k in 0 until count) {
+                val progress = fract(t * 0.18f * (1f + 0.13f * k) + k.toFloat() / count)
+                val behind = progress * 1.3f - 0.1f - y
+                if (behind < -0.06f || behind > 0.9f) continue
+                var off = abs(s.angle[i] - fract(k * 0.37f + (y + 0.1f) / 1.3f * 2.5f))
+                if (off > 0.5f) off = 1f - off
+                val v = gauss(off, 0.075f) * (if (behind < 0f) gauss(behind, 0.03f) else exp(-behind / 0.32f))
+                if (v < 0.01f) continue
+                val white = exp(-abs(behind) / 0.04f)
+                val colour = hue(k.toFloat() / count + t * 0.02f, 1f)
+                val cr = ((colour shr 16) and 0xFF) / 255f
+                val cg = ((colour shr 8) and 0xFF) / 255f
+                val cb = (colour and 0xFF) / 255f
+                r += v * (cr + white * (1f - cr))
+                g += v * (cg + white * (1f - cg))
+                b += v * (cb + white * (1f - cb))
+            }
+            out[i] = rgb(r, g, b)
+        }
+    }
+
+    private fun ocean(s: TreeShape, t: Float, amount: Int, out: IntArray) {
+        val level = 0.15f + 0.08f * amount.coerceIn(1, 8)
+        val tick = (t * 3f).toInt()
+        val turn = 2f * Math.PI.toFloat()
+        for (i in 0 until s.count) {
+            val a = s.angle[i]
+            val surface = level + 0.10f * sin(turn * (a * 2f + t * 0.12f)) + 0.05f * sin(turn * (a * 5f - t * 0.21f))
+            val depth = surface - s.y[i]
+            out[i] = if (depth > 0f) {
+                val shallow = exp(-depth * 4f)
+                val foam = gauss(depth, 0.03f)
+                rgb(foam, 0.15f + 0.5f * shallow + foam, 0.45f + 0.45f * shallow + foam)
+            } else {
+                val star = if (hash(i, tick, 11) > 0.985f) 0.8f else 0f
+                rgb(0.01f + star, 0.01f + star, 0.06f + star)
+            }
+        }
+    }
+
+    private fun heartbeat(s: TreeShape, t: Float, amount: Int, out: IntArray) {
+        val colour = (amount.coerceIn(1, 8) - 1) / 8f
+        for (i in 0 until s.count) {
+            val f = fract((t - distance(s, i, 0f, 0.4f, 0f) * 0.9f) / 1.4f)
+            val v = 0.07f + 0.93f * (gauss(f - 0.08f, 0.05f) + 0.6f * gauss(f - 0.30f, 0.06f)).coerceIn(0f, 1f)
+            out[i] = hue(colour, v)
+        }
+    }
+
+    private fun starShower(s: TreeShape, t: Float, amount: Int, out: IntArray) {
+        val bands = amount.coerceIn(1, 6)
+        val tick = (t * 10f).toInt()
+        val turn = 2f * Math.PI.toFloat()
+        for (i in 0 until s.count) {
+            val y = s.y[i]
+            val wave = sin(turn * (y * bands * 0.8f + t * 0.35f))
+            var v = if (wave > 0f) wave * wave * wave * wave * wave * wave else 0f
+            v *= 0.55f + 0.45f * hash(i, tick, 13)
+            val star = gauss(1f - y, 0.09f)
+            out[i] = rgb(0.04f + v + star, 0.03f + 0.72f * v + star, 0.18f * v + star)
+        }
+    }
+
+    private fun lava(s: TreeShape, t: Float, amount: Int, out: IntArray) {
+        val scale = 1.5f + 0.6f * amount.coerceIn(1, 6)
+        for (i in 0 until s.count) {
+            val x = s.x[i] * scale
+            val y = s.y[i] * scale
+            val z = s.z[i] * scale
+            val v = noise(x, y * 0.7f - t * 0.12f, z + t * 0.05f)
+            val w = noise(x * 0.5f + 9f, y * 0.5f + t * 0.04f, z * 0.5f)
+            out[i] = hue(t * 0.01f + 0.6f * w + 0.25f * v, 0.2f + 0.8f * smooth(v * 1.6f - 0.3f))
         }
     }
 

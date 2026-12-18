@@ -57,6 +57,7 @@ class ChristmasTreeActivity : AppCompatActivity() {
         }
         binding.scanTree.setOnClickListener { startActivity(Intent(this, TreeScanActivity::class.java)) }
 
+        addEffects(getString(R.string.tree_section_festive), TreeEffects.festive)
         addEffects(getString(R.string.tree_section_shapes), TreeEffects.shapes)
         addEffects(getString(R.string.tree_section_rainbows), TreeEffects.rainbows)
 
