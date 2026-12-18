@@ -1,18 +1,23 @@
 package com.darvader.smarthome.ledstrip.christmas
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.darvader.smarthome.R
 import com.darvader.smarthome.SmartHomeActivity
 import com.darvader.smarthome.databinding.ActivityChristmasTreeBinding
+import com.darvader.smarthome.ledstrip.christmas.music.MusicListener
 import com.darvader.smarthome.ledstrip.christmas.scan.TreeScanActivity
 import com.darvader.smarthome.ledstrip.christmas.scan.TreeStore
 import com.google.android.material.button.MaterialButton
@@ -28,6 +33,7 @@ class ChristmasTreeActivity : AppCompatActivity() {
         val tree = ChristmasStrip()
         private const val PREFERENCE_EFFECT = "effect"
         private const val COLUMNS = 3
+        private const val REQUEST_MICROPHONE = 31
     }
 
     init {
@@ -40,6 +46,13 @@ class ChristmasTreeActivity : AppCompatActivity() {
     private var selected: TreeEffect? = null
     private val buttonTree = TreeShape.cone(44)
 
+    /** The microphone, while a music effect runs and this screen is in front. */
+    private var listener: MusicListener? = null
+    /** Whether a music effect was started here; listening pauses and resumes with the screen. */
+    private var musicWanted = false
+    /** Why the phone is not listening although a music effect is chosen, or 0. */
+    private var musicProblem = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityChristmasTreeBinding.inflate(layoutInflater)
@@ -51,6 +64,7 @@ class ChristmasTreeActivity : AppCompatActivity() {
         binding.treePreview.dotDp = 1.5f
         binding.treeOff.setOnClickListener {
             tree.off()
+            stopListening()
             binding.treePreview.playing = false
             binding.treePreview.effect = null
             mark(null)
@@ -58,6 +72,7 @@ class ChristmasTreeActivity : AppCompatActivity() {
         binding.scanTree.setOnClickListener { startActivity(Intent(this, TreeScanActivity::class.java)) }
 
         addEffects(getString(R.string.tree_section_festive), TreeEffects.festive)
+        addEffects(getString(R.string.tree_section_music), TreeEffects.music)
         addEffects(getString(R.string.tree_section_shapes), TreeEffects.shapes)
         addEffects(getString(R.string.tree_section_rainbows), TreeEffects.rainbows)
 
@@ -96,11 +111,14 @@ class ChristmasTreeActivity : AppCompatActivity() {
             binding.scanTree.setText(R.string.tree_scan)
         }
         binding.treePreview.playing = binding.treePreview.effect != null
+        if (musicWanted && selected?.music == true) startListening(askForPermission = false)
     }
 
     override fun onPause() {
         super.onPause()
         binding.treePreview.playing = false
+        // The microphone is only open while this screen is in front.
+        stopListening(forget = false)
     }
 
     private fun preferences() = getSharedPreferences(ChristmasStrip.PREFERENCES, MODE_PRIVATE)
@@ -193,6 +211,7 @@ class ChristmasTreeActivity : AppCompatActivity() {
         }
         tree.treeEffect(effect.command)
         preferences().edit().putString(PREFERENCE_EFFECT, effect.command).apply()
+        if (effect.music) startListening(askForPermission = true) else stopListening()
         // The controller starts these effects with their own amount and the normal pace.
         if (effect.startAmount > 0) {
             binding.amount.value = effect.startAmount.toFloat().coerceIn(binding.amount.valueFrom, binding.amount.valueTo)
@@ -211,6 +230,72 @@ class ChristmasTreeActivity : AppCompatActivity() {
         binding.amountLabel.text = effect.amountLabel ?: getString(R.string.tree_amount_unused)
         binding.amount.isEnabled = effect.amountLabel != null
         binding.amountLabel.alpha = if (effect.amountLabel != null) 1f else 0.5f
+        showMusicStatus()
+    }
+
+    // ---------- music ----------
+
+    /** Opens the microphone and starts telling the tree what it hears. */
+    private fun startListening(askForPermission: Boolean) {
+        musicWanted = true
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            if (askForPermission) {
+                ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), REQUEST_MICROPHONE)
+            }
+            return
+        }
+        val address = ChristmasStrip.currentAddress
+        if (listener != null || address.isEmpty()) return
+        musicProblem = 0
+        listener = MusicListener(address) {
+            runOnUiThread {
+                listener = null
+                musicWanted = false
+                musicProblem = R.string.tree_music_failed
+                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                showMusicStatus()
+            }
+        }.also { it.start() }
+        // The tree only follows the music while this screen is on.
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        showMusicStatus()
+    }
+
+    /** Closes the microphone. With [forget] false the screen is only leaving the front for now. */
+    private fun stopListening(forget: Boolean = true) {
+        if (forget) musicWanted = false
+        listener?.stop()
+        listener = null
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        showMusicStatus()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQUEST_MICROPHONE) return
+        if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            if (selected?.music == true) startListening(askForPermission = false)
+        } else {
+            musicWanted = false
+            musicProblem = R.string.tree_music_no_permission
+            showMusicStatus()
+        }
+    }
+
+    /** Says below the tree whether the phone is listening; hidden for effects without music. */
+    private fun showMusicStatus() {
+        if (selected?.music != true) {
+            binding.musicStatus.visibility = View.GONE
+            return
+        }
+        binding.musicStatus.visibility = View.VISIBLE
+        binding.musicStatus.setText(
+            when {
+                listener != null -> R.string.tree_music_listening
+                musicProblem != 0 -> musicProblem
+                else -> R.string.tree_music_waiting
+            }
+        )
     }
 
     // ---------- controllers ----------
@@ -226,6 +311,11 @@ class ChristmasTreeActivity : AppCompatActivity() {
                 // Remember which strip is the tree: several strips answer the search.
                 preferences().edit().putString(ChristmasStrip.PREFERENCE_ADDRESS, address).apply()
                 showControllerStatus()
+                // A running microphone follows to the newly chosen controller.
+                if (listener != null) {
+                    stopListening(forget = false)
+                    startListening(askForPermission = false)
+                }
             }
         }
         controllerButtons[address] = button

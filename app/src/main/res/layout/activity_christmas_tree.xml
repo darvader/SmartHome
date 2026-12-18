@@ -49,6 +49,16 @@
         android:layout_weight="4"
         android:contentDescription="@string/tree_preview_description" />
 
+    <TextView
+        android:id="@+id/musicStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:textColor="@color/tree_candle"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

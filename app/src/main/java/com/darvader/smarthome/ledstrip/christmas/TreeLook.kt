@@ -1,5 +1,7 @@
 package com.darvader.smarthome.ledstrip.christmas
 
+import com.darvader.smarthome.ledstrip.christmas.music.MusicAnalyser
+import com.darvader.smarthome.ledstrip.christmas.music.MusicSignal
 import com.darvader.smarthome.ledstrip.christmas.scan.core.TreeModel
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -75,6 +77,9 @@ class TreeEffect(
     val stillTime: Float,
     private val painter: (TreeShape, Float, Int, IntArray) -> Unit,
 ) {
+    /** Whether the effect follows what the phone's microphone hears. */
+    val music: Boolean get() = command.startsWith("treeMusic")
+
     /** Fills [out] with the colour of every LED of [shape] at time [t] seconds. */
     fun paint(shape: TreeShape, t: Float, amount: Int, out: IntArray) = painter(shape, t, amount, out)
 }
@@ -92,6 +97,13 @@ object TreeEffects {
         TreeEffect("treeOcean", "Ocean", "Water level", 4, 0f, ::ocean),
         TreeEffect("treeHeartbeat", "Heartbeat", "Colour", 1, 0.25f, ::heartbeat),
         TreeEffect("treeLava", "Lava lamp", "Detail", 2, 0f, ::lava),
+    )
+
+    /** Effects that follow the music the phone hears. */
+    val music = listOf(
+        TreeEffect("treeMusicBars", "Equaliser", "Bars", 4, 0.06f, ::musicBars),
+        TreeEffect("treeMusicPulse", "Beat", null, 1, 0.2f, ::musicPulse),
+        TreeEffect("treeMusicLayers", "Sound layers", null, 1, 0.05f, ::musicLayers),
     )
 
     /** Effects that use the measured positions as a volume. */
@@ -121,7 +133,7 @@ object TreeEffects {
         TreeEffect("christmasSmoothRotationX", "Beam, from the side", "Colour repeats", 0, 0f) { s, t, n, o -> beam(s, t, n, o, 2, 1) },
     )
 
-    val all = festive + shapes + rainbows
+    val all = festive + music + shapes + rainbows
 
     fun byCommand(command: String?): TreeEffect? = all.firstOrNull { it.command == command }
 
@@ -184,6 +196,99 @@ object TreeEffects {
         val dy = s.y[i] - y
         val dz = s.z[i] - z
         return sqrt(dx * dx + dy * dy + dz * dz)
+    }
+
+    // ---------- music ----------
+
+    private val heard = MusicSignal.Frame()
+    private val part = FloatArray(3)
+
+    /** Red, green and blue of a fully saturated colour, into [part]. */
+    private fun hueParts(h: Float) {
+        val p = fract(h) * 6f
+        val k = p.toInt()
+        val f = p - k
+        when (k) {
+            0 -> { part[0] = 1f; part[1] = f; part[2] = 0f }
+            1 -> { part[0] = 1f - f; part[1] = 1f; part[2] = 0f }
+            2 -> { part[0] = 0f; part[1] = 1f; part[2] = f }
+            3 -> { part[0] = 0f; part[1] = 1f - f; part[2] = 1f }
+            4 -> { part[0] = f; part[1] = 0f; part[2] = 1f }
+            else -> { part[0] = 1f; part[1] = 0f; part[2] = 1f - f }
+        }
+    }
+
+    /** Bars around the trunk, bass in red through to treble in violet. */
+    private fun musicBars(s: TreeShape, t: Float, amount: Int, out: IntArray) {
+        val m = MusicSignal.frame(t, heard)
+        val bars = amount.coerceIn(1, 10) + 2
+        val height = FloatArray(bars)
+        for (k in 0 until bars) {
+            val from = k * MusicAnalyser.BANDS / bars
+            val to = maxOf((k + 1) * MusicAnalyser.BANDS / bars, from + 1)
+            var level = 0f
+            for (b in from until minOf(to, MusicAnalyser.BANDS)) level = maxOf(level, m.bands[b])
+            height[k] = 0.04f + 0.96f * level
+        }
+        val turn = t * 0.015f
+        for (i in 0 until s.count) {
+            val a = fract(s.angle[i] + turn) * bars
+            val k = a.toInt().coerceAtMost(bars - 1)
+            val inside = smooth((0.5f - abs(a - k - 0.5f)) / 0.12f)
+            val fill = smooth((height[k] - s.y[i]) / 0.05f + 0.5f)
+            out[i] = hue(0.76f * k / bars, inside * fill * (0.3f + 0.7f * (s.y[i] / height[k]).coerceIn(0f, 1f)))
+        }
+    }
+
+    /** A shell of a new colour runs out from the middle on every beat. */
+    private fun musicPulse(s: TreeShape, t: Float, amount: Int, out: IntArray) {
+        val m = MusicSignal.frame(t, heard)
+        val reach = 1.2f
+        hueParts(m.hue)
+        val glow = 0.04f + 0.42f * m.bass + 0.2f * m.beat
+        val baseR = part[0] * glow
+        val baseG = part[1] * glow
+        val baseB = part[2] * glow
+        val shellColour = FloatArray(MusicSignal.SHELLS * 3)
+        for (k in 0 until MusicSignal.SHELLS) {
+            hueParts(m.shellHue[k])
+            for (c in 0..2) shellColour[k * 3 + c] = 0.75f * part[c] + 0.25f
+        }
+        val tick = (t * 20f).toInt()
+        for (i in 0 until s.count) {
+            var r = baseR
+            var g = baseG
+            var b = baseB
+            val fromCentre = distance(s, i, 0f, 0.4f, 0f)
+            for (k in 0 until MusicSignal.SHELLS) {
+                val radius = 1.5f * m.shellAge[k]
+                if (radius < 0f || radius > reach) continue
+                val off = (fromCentre - radius) / 0.07f
+                val shell = exp(-off * off) * (1f - radius / reach)
+                r += shellColour[k * 3] * shell
+                g += shellColour[k * 3 + 1] * shell
+                b += shellColour[k * 3 + 2] * shell
+            }
+            if (m.treble > 0.08f && hash(i, tick, 19) > 1f - 0.22f * m.treble) {
+                r += 0.8f * m.treble
+                g += 0.8f * m.treble
+                b += 0.8f * m.treble
+            }
+            out[i] = rgb(r, g, b)
+        }
+    }
+
+    /** The tree as the spectrum: bass at the bottom, treble at the tip. */
+    private fun musicLayers(s: TreeShape, t: Float, amount: Int, out: IntArray) {
+        val m = MusicSignal.frame(t, heard)
+        val last = MusicAnalyser.BANDS - 1
+        for (i in 0 until s.count) {
+            val y = s.y[i].coerceIn(0f, 1f)
+            val position = y * last
+            val k = position.toInt().coerceAtMost(last - 1)
+            val level = m.bands[k] + (m.bands[k + 1] - m.bands[k]) * (position - k)
+            out[i] = hue(0.02f + 0.72f * y + t * 0.01f, 0.03f + 0.97f * (level * sqrt(level) + 0.18f * m.beat))
+        }
     }
 
     // ---------- shapes in space ----------
