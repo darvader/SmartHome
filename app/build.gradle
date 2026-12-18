@@ -83,6 +83,13 @@ android {
         disable 'InvalidPackage', 'UnusedResources', 'IconDensities'
     }
 
+    // Screen pictures are rendered in unit tests (ScreensTest), which needs the app's resources.
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+        }
+    }
+
     // Remove deprecated android.enableBuildCache option
     // Gradle build cache is now used instead via gradle.properties
 
@@ -107,6 +114,7 @@ dependencies {
 
     implementation 'com.github.wseemann:FFmpegMediaMetadataRetriever-core:1.0.21'
     implementation 'com.github.wseemann:FFmpegMediaMetadataRetriever-native:1.0.21'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
 

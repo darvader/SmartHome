@@ -1,186 +1,137 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Picks the match whose score the matrix follows. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
-    android:fillViewport="true">
+    android:background="@color/night_sky"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="24dp">
 
-        <!-- Header -->
-        <com.google.android.material.card.MaterialCardView
+        <TextView
+            style="@style/Night.Heading"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="2dp"
-            app:cardBackgroundColor="#1E1E1E">
+            android:paddingStart="4dp"
+            android:text="@string/live_title" />
+
+        <TextView
+            style="@style/Night.Note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="4dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="4dp"
+            android:text="@string/live_note" />
+
+        <TextView
+            style="@style/Night.Note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:labelFor="@+id/region"
+            android:paddingStart="4dp"
+            android:paddingTop="22dp"
+            android:paddingBottom="6dp"
+            android:text="@string/live_region" />
+
+        <Spinner
+            android:id="@+id/region"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:background="@drawable/spinner_background_dark"
+            android:popupBackground="@color/night_edge" />
+
+        <TextView
+            style="@style/Night.Note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:labelFor="@+id/leagues"
+            android:paddingStart="4dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="6dp"
+            android:text="@string/live_league" />
+
+        <Spinner
+            android:id="@+id/leagues"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:background="@drawable/spinner_background_dark"
+            android:popupBackground="@color/night_edge" />
+
+        <TextView
+            style="@style/Night.Note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:labelFor="@+id/matches"
+            android:paddingStart="4dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="6dp"
+            android:text="@string/live_match" />
+
+        <Spinner
+            android:id="@+id/matches"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:background="@drawable/spinner_background_dark"
+            android:popupBackground="@color/night_edge" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Night.Panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="96dp"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="18dp">
 
                 <TextView
+                    android:id="@+id/teams"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Live Sports Scores"
-                    android:textSize="24sp"
-                    android:textStyle="bold"
-                    android:textColor="#FFFFFF"
-                    android:gravity="center" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Real-time volleyball scores"
-                    android:textSize="14sp"
-                    android:textColor="#BBBBBB"
-                    android:gravity="center"
-                    android:layout_marginTop="4dp" />
-
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Selection Controls -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="#1E1E1E">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Select Match"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="#FFFFFF"
-                    android:layout_marginBottom="16dp" />
-
-                <!-- Region Selection -->
-                <Spinner
-                    android:id="@+id/region"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:layout_marginBottom="16dp"
-                    android:background="@drawable/spinner_background_dark"
-                    android:popupBackground="#1E1E1E" />
-
-                <!-- League Selection -->
-                <Spinner
-                    android:id="@+id/leagues"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:layout_marginBottom="16dp"
-                    android:background="@drawable/spinner_background_dark"
-                    android:popupBackground="#1E1E1E" />
-
-                <!-- Match Selection -->
-                <Spinner
-                    android:id="@+id/matches"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:background="@drawable/spinner_background_dark"
-                    android:popupBackground="#1E1E1E" />
-
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Score Display -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="#1E1E1E">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Current Score"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="#FFFFFF"
-                    android:layout_marginBottom="16dp" />
+                    android:fontFamily="serif"
+                    android:lineSpacingMultiplier="1.15"
+                    android:paddingBottom="10dp"
+                    android:textColor="@color/paper"
+                    android:textSize="19sp"
+                    android:visibility="gone" />
 
                 <TextView
                     android:id="@+id/result"
+                    style="@style/Night.Value"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Select a match to view scores"
-                    android:textSize="16sp"
-                    android:textColor="#BBBBBB"
-                    android:gravity="center"
-                    android:minHeight="48dp"
-                    android:padding="16dp"
-                    android:background="#2C2C2C"
-                    android:fontFamily="monospace" />
-
+                    android:lineSpacingMultiplier="1.35"
+                    android:text="@string/live_empty"
+                    android:textSize="16sp" />
             </LinearLayout>
-
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Action Buttons -->
-        <com.google.android.material.card.MaterialCardView
+        <TextView
+            android:id="@+id/connection"
+            style="@style/Night.Note"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="#1E1E1E">
+            android:paddingStart="4dp"
+            android:paddingTop="10dp" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Actions"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="#FFFFFF"
-                    android:layout_marginBottom="16dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/startScoreboard"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:text="Start Scoreboard"
-                    android:textSize="16sp"
-                    android:textColor="#FFFFFF"
-                    app:backgroundTint="#4CAF50"
-                    style="@style/Widget.Material3.Button.UnelevatedButton" />
-
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/startScoreboard"
+            style="@style/Night.Action"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="@string/live_open_scoreboard" />
     </LinearLayout>
-
 </ScrollView>

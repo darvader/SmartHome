@@ -1,320 +1,292 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The lamps of the house. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_primary"
-    android:fillViewport="true">
+    android:background="@color/night_sky"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="24dp">
 
-        <!-- Header -->
-        <com.google.android.material.card.MaterialCardView
+        <TextView
+            style="@style/Night.Heading"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="2dp"
-            app:cardBackgroundColor="@color/primary_container">
+            android:paddingStart="4dp"
+            android:text="@string/lamps_title" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Night.Panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="16dp">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Smart Lighting"
-                    android:textSize="24sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/on_primary_container"
-                    android:gravity="center" />
+                    android:fontFamily="serif"
+                    android:textColor="@color/paper"
+                    android:textSize="20sp"
+                    android:text="@string/lamps_living_room" />
 
                 <TextView
+                    android:id="@+id/livingRoomStatus"
+                    style="@style/Night.Note"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Control your home lighting"
-                    android:textSize="14sp"
-                    android:textColor="@color/on_primary_container"
-                    android:gravity="center"
-                    android:layout_marginTop="4dp" />
+                    android:paddingTop="2dp"
+                    android:text="@string/lamps_not_found" />
 
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Living Room Lights -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="@color/surface">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
-
-                <TextView
+                <com.darvader.smarthome.ui.DotMatrixView
+                    android:id="@+id/numLampsPicture"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Living Room Lights"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/text_primary"
-                    android:layout_marginBottom="16dp" />
+                    app:dotPitch="15dp"
+                    app:dotAlignStart="true"
+                    android:layout_marginTop="16dp"
+                    android:importantForAccessibility="no" />
 
-                <TextView
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Number of Lamps"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_secondary"
-                    android:layout_marginBottom="8dp" />
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp">
 
-                <SeekBar
+                    <TextView
+                        style="@style/Night.Label"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:labelFor="@+id/numLamps"
+                        android:text="@string/lamps_count" />
+
+                    <TextView
+                        android:id="@+id/numLampsValue"
+                        style="@style/Night.Value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <com.google.android.material.slider.Slider
                     android:id="@+id/numLamps"
+                    style="@style/Night.Slider"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    android:progress="0"
-                    android:max="10" />
-
+                    android:stepSize="1"
+                    android:value="0"
+                    android:valueFrom="0"
+                    android:valueTo="10" />
             </LinearLayout>
-
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Kitchen Light -->
         <com.google.android.material.card.MaterialCardView
+            style="@style/Night.Panel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="@color/surface">
+            android:layout_marginTop="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="16dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:layout_marginBottom="16dp">
+                    android:gravity="center_vertical">
+
+                    <com.darvader.smarthome.ui.DotMatrixView
+                        android:id="@+id/kitchenPicture"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:dotPitch="5dp"
+                        app:dotShowUnlit="false"
+                        android:layout_marginEnd="12dp"
+                        android:importantForAccessibility="no" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Kitchen Light"
-                        android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/text_primary" />
+                        android:fontFamily="serif"
+                        android:textColor="@color/paper"
+                        android:textSize="20sp"
+                        android:labelFor="@+id/kitchenLightSwitch"
+                        android:text="@string/lamps_kitchen" />
 
-                    <Switch
+                    <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/kitchenLightSwitch"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
-
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp" />
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/kitchenStatus"
+                    style="@style/Night.Note"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Brightness"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_secondary"
-                    android:layout_marginBottom="8dp" />
+                    android:paddingTop="2dp"
+                    android:text="@string/lamps_not_found" />
 
-                <SeekBar
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp">
+
+                    <TextView
+                        style="@style/Night.Label"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:labelFor="@+id/kitchenLightDimmer"
+                        android:text="@string/brightness" />
+
+                    <TextView
+                        android:id="@+id/kitchenLightDimmerValue"
+                        style="@style/Night.Value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <com.google.android.material.slider.Slider
                     android:id="@+id/kitchenLightDimmer"
+                    style="@style/Night.Slider"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:progress="128"
-                    android:max="255" />
-
+                    android:stepSize="1"
+                    android:value="128"
+                    android:valueFrom="0"
+                    android:valueTo="255" />
             </LinearLayout>
-
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Bedroom Light -->
         <com.google.android.material.card.MaterialCardView
+            style="@style/Night.Panel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="@color/surface">
+            android:layout_marginTop="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="16dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:layout_marginBottom="16dp">
+                    android:gravity="center_vertical">
+
+                    <com.darvader.smarthome.ui.DotMatrixView
+                        android:id="@+id/bedPicture"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:dotPitch="5dp"
+                        app:dotShowUnlit="false"
+                        android:layout_marginEnd="12dp"
+                        android:importantForAccessibility="no" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Bedroom Light"
-                        android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/text_primary" />
+                        android:fontFamily="serif"
+                        android:textColor="@color/paper"
+                        android:textSize="20sp"
+                        android:labelFor="@+id/bedLightSwitch"
+                        android:text="@string/lamps_bed" />
 
-                    <Switch
+                    <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/bedLightSwitch"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
-
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp" />
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/bedStatus"
+                    style="@style/Night.Note"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Brightness"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_secondary"
-                    android:layout_marginBottom="8dp" />
-
-                <SeekBar
-                    android:id="@+id/bedLightDimmer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:progress="128"
-                    android:max="255" />
-
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Living Room Light Switch -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="@color/surface">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
+                    android:paddingTop="2dp"
+                    android:text="@string/lamps_not_found" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
                     android:orientation="horizontal"
-                    android:layout_marginBottom="16dp">
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp">
 
                     <TextView
+                        style="@style/Night.Label"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Living Room Light"
-                        android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/text_primary" />
+                        android:labelFor="@+id/bedLightDimmer"
+                        android:text="@string/brightness" />
 
-                    <Switch
-                        android:id="@+id/livingRoomLightSwitch"
+                    <TextView
+                        android:id="@+id/bedLightDimmerValue"
+                        style="@style/Night.Value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
-
                 </LinearLayout>
 
-                <TextView
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/bedLightDimmer"
+                    style="@style/Night.Slider"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Brightness"
-                    android:textSize="14sp"
-                    android:textColor="@color/text_secondary"
-                    android:layout_marginBottom="8dp" />
-
-                <SeekBar
-                    android:id="@+id/livingRoomLightDimmer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:progress="128"
-                    android:max="255" />
-
+                    android:stepSize="1"
+                    android:value="128"
+                    android:valueFrom="0"
+                    android:valueTo="255" />
             </LinearLayout>
-
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Global Controls -->
-        <com.google.android.material.card.MaterialCardView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="@color/surface">
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/detect"
+                style="@style/Night.Link"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Global Controls"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/text_primary"
-                    android:layout_marginBottom="16dp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/allLightsOn"
-                        android:layout_width="0dp"
-                        android:layout_height="56dp"
-                        android:layout_weight="1"
-                        android:layout_marginEnd="8dp"
-                        android:text="All On"
-                        android:textSize="16sp"
-                        style="@style/Widget.Material3.Button.UnelevatedButton" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/allLightsOff"
-                        android:layout_width="0dp"
-                        android:layout_height="56dp"
-                        android:layout_weight="1"
-                        android:layout_marginStart="8dp"
-                        android:text="All Off"
-                        android:textSize="16sp"
-                        style="@style/Widget.Material3.Button.OutlinedButton" />
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
+                android:text="@string/search_again" />
+        </LinearLayout>
     </LinearLayout>
-
 </ScrollView>

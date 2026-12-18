@@ -1,47 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Material Design 3 Color System -->
-
-    <!-- Primary Colors -->
-    <color name="primary">#6750A4</color>
-    <color name="on_primary">#FFFFFF</color>
-    <color name="primary_container">#EADDFF</color>
-    <color name="on_primary_container">#21005D</color>
-
-    <!-- Secondary Colors -->
-    <color name="secondary">#625B71</color>
-    <color name="on_secondary">#FFFFFF</color>
-    <color name="secondary_container">#E8DEF8</color>
-    <color name="on_secondary_container">#1D192B</color>
-
-    <!-- Surface Colors -->
-    <color name="surface">#FFFBFE</color>
-    <color name="on_surface">#1C1B1F</color>
-    <color name="surface_variant">#E7E0EC</color>
-    <color name="on_surface_variant">#49454F</color>
-
-    <!-- Background Colors -->
-    <color name="background_primary">#FFFBFE</color>
-    <color name="on_background">#1C1B1F</color>
-
-    <!-- Text Colors -->
-    <color name="text_primary">#1C1B1F</color>
-    <color name="text_secondary">#49454F</color>
-
-    <!-- Outline Colors -->
-    <color name="outline">#79747E</color>
-    <color name="outline_variant">#CAC4D0</color>
-
-    <!-- Legacy AppCompat Colors (for compatibility) -->
-    <color name="colorPrimary">#6750A4</color>
-    <color name="colorPrimaryDark">#5D4E75</color>
-    <color name="colorAccent">#625B71</color>
-
-    <!-- Error Colors -->
-    <color name="error">#BA1A1A</color>
-    <color name="on_error">#FFFFFF</color>
-    <color name="error_container">#FFDAD6</color>
-    <color name="on_error_container">#410002</color>
     <!-- Christmas tree screens: a fir tree at night, lit by candles -->
     <color name="tree_fir">#0F2019</color>
     <color name="tree_needle">#1A3327</color>
@@ -51,4 +9,21 @@
     <color name="tree_snow">#F3EFE2</color>
     <color name="tree_snow_dim">#B4BFB2</color>
     <color name="tree_scrim">#CC0F2019</color>
+
+    <!-- Every other screen: the house at night, and its lights -->
+    <color name="night_sky">#0E1218</color>
+    <color name="night_wall">#171D27</color>
+    <color name="night_edge">#2A3444</color>
+    <color name="night_line">#3D4A5E</color>
+    <color name="lamp_gold">#F4C55A</color>
+    <color name="paper">#EEF0F2</color>
+    <color name="paper_dim">#9AA6B5</color>
+    <color name="matrix_green">#36E27B</color>
+    <color name="matrix_amber">#FFB74D</color>
+    <color name="water">#58B6F0</color>
+    <color name="alarm">#E2574C</color>
+    <!-- The colour channels of an LED strip -->
+    <color name="channel_red">#FF5A4F</color>
+    <color name="channel_green">#3DDC6E</color>
+    <color name="channel_blue">#4F8CFF</color>
 </resources>

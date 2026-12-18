@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tile's outline: gold on the chosen one. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/lamp_gold" android:state_checked="true" />
+    <item android:color="@color/night_edge" />
+</selector>

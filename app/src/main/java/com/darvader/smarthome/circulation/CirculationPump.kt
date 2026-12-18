@@ -1,6 +1,5 @@
 package com.darvader.smarthome.circulation
 
-import android.graphics.Color
 import com.darvader.smarthome.*
 import com.darvader.smarthome.ledstrip.LedStrip
 import com.darvader.smarthome.livingroomlight.Lights
@@ -40,15 +39,12 @@ class CirculationPump(private val circulationPumpActivity: CirculationPumpActivi
     }
 
     override fun refresh(address: InetAddress, received: String) {
+        // Answers arrive on the network thread.
         if (received.startsWith("CirculationOn")) {
-            this.circulationPumpActivity.binding.on.setBackgroundColor(Color.GREEN)
-            this.circulationPumpActivity.binding.off.setBackgroundColor(Color.GREEN)
-            this.circulationPumpActivity.binding.circ5Min.setBackgroundColor(Color.GREEN)
+            circulationPumpActivity.runOnUiThread { circulationPumpActivity.showRunning(true) }
         }
         if (received.startsWith("CirculationOff")) {
-            this.circulationPumpActivity.binding.on.setBackgroundColor(Color.RED)
-            this.circulationPumpActivity.binding.off.setBackgroundColor(Color.RED)
-            this.circulationPumpActivity.binding.circ5Min.setBackgroundColor(Color.RED)
+            circulationPumpActivity.runOnUiThread { circulationPumpActivity.showRunning(false) }
         }
 
     }

@@ -1,9 +1,5 @@
 package com.darvader.smarthome.ledstrip
 
-import android.media.MediaPlayer
-import android.widget.Button
-import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.constraintlayout.widget.Constraints
 import com.darvader.smarthome.*
 import java.net.InetAddress
 import java.util.ArrayList
@@ -59,12 +55,8 @@ class LedStrip(private val ledStripActivity: LedStripActivity): HomeElement {
     private var green: Byte = 0
     private var blue: Byte = 0
     private var white: Byte = 0
-    private val addresses = ArrayList<String>()
-    private var buttonCounter = 1
-    private val buttons = ArrayList<Button>()
-
-    private val player = MediaPlayer()
-    private val fft = FFT(1024)
+    /** The strips that answered the search. Changed on the UI thread only. */
+    val addresses = ArrayList<String>()
 
     fun detect() {
         println("Detect called.")
@@ -154,48 +146,12 @@ class LedStrip(private val ledStripActivity: LedStripActivity): HomeElement {
     override fun refresh(address: InetAddress, received: String) {
         val hostAddress = address.hostAddress
         if (received.startsWith("LedStrip")) {
-            if (!addresses.contains(hostAddress)) {
-                addresses.add(hostAddress)
-                ledStripActivity.runOnUiThread { addButton(hostAddress) }
+            ledStripActivity.runOnUiThread {
+                if (!addresses.contains(hostAddress)) {
+                    addresses.add(hostAddress)
+                    ledStripActivity.showStrips()
+                }
             }
         }
     }
-
-    private fun addButton(address: String) {
-        //set the properties for button
-        val button = Button(ledStripActivity)
-        button.layoutParams = Constraints.LayoutParams(Constraints.LayoutParams.WRAP_CONTENT, Constraints.LayoutParams.WRAP_CONTENT)
-        button.text = address.substring(address.length - 3)
-        button.id = buttonCounter++
-        button.setOnClickListener {
-            currentAddress = address;
-        }
-
-        val layoutParams = button.layoutParams as ConstraintLayout.LayoutParams
-        val size = buttons.size
-        if (size == 0) {
-            // First button: position below fftRemote button
-            layoutParams.topToBottom = R.id.fftRemote
-            layoutParams.startToStart = ConstraintLayout.LayoutParams.PARENT_ID
-            layoutParams.topMargin = 32
-        } else {
-            if (size >= 4) {
-                // Start new row after 4 buttons
-                layoutParams.topToBottom = buttons[size - 4].id
-                layoutParams.startToStart = buttons[size - 4].id
-                layoutParams.topMargin = 16
-            } else {
-                // Place next to previous button in same row
-                layoutParams.topToBottom = R.id.fftRemote
-                layoutParams.startToEnd = buttons[size - 1].id
-                layoutParams.marginStart = 16
-                layoutParams.topMargin = 32
-            }
-        }
-        this.buttons.add(button)
-        //add button to the layout
-        ledStripActivity.binding.ledActitivyLayout.addView(button)
-        println("button added")
-    }
-
 }

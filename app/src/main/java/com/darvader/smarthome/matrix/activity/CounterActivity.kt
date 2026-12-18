@@ -1,18 +1,16 @@
 package com.darvader.smarthome.matrix.activity
 
 import android.content.Context
-import android.content.SharedPreferences
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import androidx.appcompat.app.AppCompatActivity
 import com.darvader.smarthome.databinding.ActivityCounterBinding
 import com.darvader.smarthome.matrix.LedMatrix
 
+/** A number on the matrix, counted here or with the push button on the matrix. */
 class CounterActivity : AppCompatActivity() {
 
-    public lateinit var binding: ActivityCounterBinding
-    lateinit var ledMatrix : LedMatrix
+    lateinit var binding: ActivityCounterBinding
+    lateinit var ledMatrix: LedMatrix
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -20,64 +18,32 @@ class CounterActivity : AppCompatActivity() {
         this.ledMatrix.counterActivity = this
         this.ledMatrix.mode = LedMatrix.Mode.counter
         binding = ActivityCounterBinding.inflate(layoutInflater)
-        val view = binding.root
-        ledMatrix.counter = ledMatrix.counter
-        setContentView(view)
+        setContentView(binding.root)
 
-        val sharedPreferences = getSharedPreferences("CounterPrefs", Context.MODE_PRIVATE)
-        ledMatrix.counter = sharedPreferences.getInt("counter", 0)
-        binding.counter.text = ledMatrix.counter.toString()
-        val editor = sharedPreferences.edit()
+        // Setting the counter also sends it to the matrix.
+        ledMatrix.counter = preferences().getInt("counter", 0)
+        showCounter()
 
         binding.plusCounter.setOnClickListener {
             ledMatrix.plusCounter()
-            storeCounter(editor)
-            binding.counter.text = ledMatrix.counter.toString()
+            showCounter()
         }
-
         binding.minusCounter.setOnClickListener {
             ledMatrix.minusCounter()
-            storeCounter(editor)
-            binding.counter.text = ledMatrix.counter.toString()
+            showCounter()
         }
-
         binding.reset.setOnClickListener {
             ledMatrix.counter = 0
-            storeCounter(editor)
-            binding.counter.text = ledMatrix.counter.toString()
+            showCounter()
         }
-
-        binding.detect.setOnClickListener {
-            ledMatrix.detect()
-        }
-
-        binding.counter.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
-                // Do something before text is changed
-            }
-
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                // Do something while text is being changed
-            }
-
-            override fun afterTextChanged(s: Editable?) {
-                // Do something after text has changed
-                val number = s.toString().toIntOrNull()
-                if (number != null) {
-                    ledMatrix.counter = number
-                }
-                storeCounter(editor)
-            }
-        })
-
+        binding.detect.setOnClickListener { ledMatrix.detect() }
     }
 
-    private fun storeCounter(editor: SharedPreferences.Editor) {
-        editor.putInt("counter", ledMatrix.counter)
-        editor.apply()
-    }
+    private fun preferences() = getSharedPreferences("CounterPrefs", Context.MODE_PRIVATE)
 
-    override fun onDestroy() {
-        super.onDestroy()
+    /** Shows the counter and remembers it for the next time. Call on the UI thread. */
+    fun showCounter() {
+        binding.counter.text = ledMatrix.counter.toString()
+        preferences().edit().putInt("counter", ledMatrix.counter).apply()
     }
 }

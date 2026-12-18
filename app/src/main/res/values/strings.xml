@@ -2,28 +2,8 @@
     <string name="app_name">SmartHome</string>
     <string name="halloween">Halloween</string>
     <string name="volleyball">Volleyball</string>
-    <string name="detect">Detect</string>
-    <string name="seven">seven</string>
-    <string name="rainbow">rainbow</string>
-    <string name="fftr">FFTR</string>
-    <string name="fftro">FFTRo</string>
-    <string name="fftrr">FFTRR</string>
-    <string name="fft">FFT</string>
-    <string name="off">OFF</string>
     <string name="divisor">Divisor</string>
     <string name="speed">Speed</string>
-    <string name="rain">Rain</string>
-    <string name="white">white</string>
-    <string name="dot">dot</string>
-    <string name="title_activity_live_score">LiveScoreActivity</string>
-    <!-- Strings used for fragments for navigation -->
-    <string name="first_fragment_label">First Fragment</string>
-    <string name="second_fragment_label">Second Fragment</string>
-    <string name="next">Next</string>
-    <string name="previous">Previous</string>
-
-    <string name="hello_first_fragment">Hello first fragment</string>
-    <string name="hello_second_fragment">Hello second fragment. Arg: %1$s</string>
     <string name="scan_start">Start scan</string>
     <string name="scan_stop">Finish now</string>
     <string name="scan_record_video">Record this scan for fault-finding</string>
@@ -67,4 +47,178 @@
     <string name="scan_uploaded">Sent to the tree at %1$s. The effects use the new positions now.</string>
     <string name="scan_no_tree">No tree chosen. Go back and tap the tree\'s controller first.</string>
     <string name="scan_details">Details</string>
+    <!-- Home -->
+    <string name="home_title">Smart home</string>
+    <string name="home_matrix">LED matrix</string>
+    <string name="home_matrix_note">Scoreboard, clock, timer and counter</string>
+    <string name="home_strips">LED strips</string>
+    <string name="home_strips_note">Colours, effects, music</string>
+    <string name="home_lamps">Lamps</string>
+    <string name="home_lamps_note">Living room, kitchen, bed</string>
+    <string name="home_pump">Pump</string>
+    <string name="home_pump_note">Circulation: on, off, or 5 minutes</string>
+    <string name="home_booster">Boosters</string>
+    <string name="home_booster_note">Temperature, humidity, power</string>
+    <string name="home_all_off">Turn everything off</string>
+    <!-- Shared -->
+    <string name="brightness">Brightness</string>
+    <string name="devices_none_chosen">Nothing is sent until one is chosen. Tap the one to control.</string>
+    <string name="search_again">Search again</string>
+    <string name="percent">%1$d %%</string>
+    <!-- LED strips -->
+    <string name="strip_title">LED strips</string>
+    <string name="strip_off">Strip off</string>
+    <string name="strip_red">Red</string>
+    <string name="strip_green">Green</string>
+    <string name="strip_blue">Blue</string>
+    <string name="strip_white">White</string>
+    <string name="strip_section_effects">Effects</string>
+    <string name="strip_seven">Seven</string>
+    <string name="strip_all_white">White</string>
+    <string name="strip_dot">Dot</string>
+    <string name="strip_rain">Rain</string>
+    <string name="strip_rainbow">Rainbow</string>
+    <string name="strip_section_music">With music</string>
+    <string name="strip_music_own">Heard by the strip\'s own microphone</string>
+    <string name="strip_music_phone">Heard by this phone\'s microphone</string>
+    <string name="strip_spectrum">Spectrum</string>
+    <string name="strip_spectrum_rows">Spectrum rows</string>
+    <string name="strip_devices">Strips</string>
+    <string name="strip_none">No strip has answered yet. Is it switched on?</string>
+    <!-- Music -->
+    <string name="music_title">Music to light</string>
+    <string name="music_note">This phone is listening and sends what it hears to the strip at %1$s.</string>
+    <string name="music_note_no_strip">This phone is listening, but no strip is chosen. Go back and tap one.</string>
+    <string name="music_no_permission">The microphone is not allowed for this app, so there is nothing to send.</string>
+    <string name="music_leave">Leave this screen to stop.</string>
+    <!-- Pump -->
+    <string name="pump_title">Circulation pump</string>
+    <string name="pump_waiting">Asking the pump…</string>
+    <string name="pump_running">Running</string>
+    <string name="pump_stopped">Off</string>
+    <string name="pump_silent">No answer</string>
+    <string name="pump_silent_note">The pump at %1$s does not answer. Is it on the Wi-Fi?</string>
+    <string name="pump_five_minutes">Run for 5 minutes</string>
+    <string name="pump_on">On</string>
+    <string name="pump_off">Off</string>
+    <!-- Boosters -->
+    <string name="booster_title">Boosters</string>
+    <string name="booster_one">Booster 1</string>
+    <string name="booster_two">Booster 2</string>
+    <string name="booster_temperature">Temperature</string>
+    <string name="booster_humidity">Humidity</string>
+    <string name="booster_power_now">Power now</string>
+    <string name="booster_power">Power</string>
+    <string name="booster_on">On</string>
+    <string name="booster_off">Off</string>
+    <string name="booster_waiting">Not answered yet</string>
+    <string name="booster_degrees">%1$s °C</string>
+    <string name="booster_percent">%1$s %%</string>
+    <string name="no_value">–</string>
+    <!-- Video -->
+    <string name="video_title">Video</string>
+    <string name="video_note">Plays a video from this phone on the matrix, one picture per second.</string>
+    <string name="video_none">No video chosen yet.</string>
+    <string name="video_ready">Video chosen. Ready to send.</string>
+    <string name="video_preparing">Preparing the pictures… %1$d so far</string>
+    <string name="video_sending">Playing on the matrix (%1$d pictures).</string>
+    <string name="video_empty">No pictures could be read from this video.</string>
+    <string name="video_send">Send to the matrix</string>
+    <string name="video_choose">Choose a video</string>
+    <!-- Animation -->
+    <string name="animation_title">Animation</string>
+    <string name="animation_note">A slow zoom into the Mandelbrot set, drawn here and sent to the matrix ten times a second.</string>
+    <!-- Lamps -->
+    <string name="lamps_title">Lamps</string>
+    <string name="lamps_living_room">Living room lamps</string>
+    <string name="lamps_count">Lamps on</string>
+    <string name="lamps_kitchen">Kitchen desk light</string>
+    <string name="lamps_bed">Bed light</string>
+    <string name="lamps_not_found">Not found on the Wi-Fi yet</string>
+    <!-- LED matrix -->
+    <string name="matrix_title">LED matrix</string>
+    <string name="matrix_off">Matrix off</string>
+    <string name="matrix_devices">Matrices</string>
+    <string name="matrix_send_to_all">Send to all</string>
+    <string name="matrix_none">No matrix has answered yet. Is it switched on?</string>
+    <string name="matrix_section_volleyball">Volleyball</string>
+    <string name="matrix_scoreboard">Scoreboard</string>
+    <string name="matrix_live_score">Live score</string>
+    <string name="matrix_section_time">Time and counting</string>
+    <string name="matrix_clock">Clock</string>
+    <string name="matrix_timer">Timer</string>
+    <string name="matrix_counter">Counter</string>
+    <string name="matrix_section_pictures">Pictures</string>
+    <string name="matrix_animation">Animation</string>
+    <string name="matrix_video">Video</string>
+    <!-- Scoreboard -->
+    <string name="score_title">Scoreboard</string>
+    <string name="score_left">Left</string>
+    <string name="score_right">Right</string>
+    <string name="score_plus">+1</string>
+    <string name="score_minus">−1</string>
+    <string name="score_serve">Serve</string>
+    <string name="score_point_up_left">Point for the left team</string>
+    <string name="score_point_down_left">Take a point from the left team</string>
+    <string name="score_point_up_right">Point for the right team</string>
+    <string name="score_point_down_right">Take a point from the right team</string>
+    <string name="score_section_sets">Sets</string>
+    <string name="score_set_up">Set +</string>
+    <string name="score_set_down">Set −</string>
+    <string name="score_switch">Switch sides</string>
+    <string name="score_timeout">Timeout</string>
+    <string name="score_timeout_left">Timeout: %1$d s</string>
+    <string name="score_section_matrix">On the matrix</string>
+    <string name="score_scroll_text">Scrolling text</string>
+    <string name="score_invert">Mirror sides</string>
+    <string name="score_reconnect">Reconnect live score</string>
+    <string name="score_section_reset">Start over</string>
+    <string name="score_reset_points">Reset points</string>
+    <string name="score_reset_match">Reset match</string>
+    <!-- Clock -->
+    <string name="clock_title">Clock</string>
+    <string name="clock_note">What the matrix shows together with the time.</string>
+    <string name="clock_section_faces">Clock faces</string>
+    <string name="clock_face_1">Face 1</string>
+    <string name="clock_face_2">Face 2</string>
+    <string name="clock_face_3">Face 3</string>
+    <string name="clock_face_4">Face 4</string>
+    <string name="clock_section_scenes">Scenes</string>
+    <string name="clock_snow">Snow</string>
+    <string name="clock_coloured_snow">Coloured snow</string>
+    <string name="clock_plasma">Plasma</string>
+    <string name="clock_game_of_life">Game of life</string>
+    <string name="clock_ellipse">Ellipse</string>
+    <string name="clock_mandelbrot">Mandelbrot</string>
+    <string name="clock_star_wars">Star Wars</string>
+    <!-- Counter -->
+    <string name="counter_title">Counter</string>
+    <string name="counter_plus">+</string>
+    <string name="counter_minus">−</string>
+    <string name="counter_plus_description">Count up</string>
+    <string name="counter_minus_description">Count down</string>
+    <string name="counter_reset">Reset to zero</string>
+    <string name="counter_note">The push button on the matrix counts up too.</string>
+    <string name="counter_search">Search for the matrix</string>
+    <!-- Timer -->
+    <string name="timer_title">Timer</string>
+    <string name="timer_minutes">Minutes</string>
+    <string name="timer_seconds">Seconds</string>
+    <string name="timer_start">Start</string>
+    <string name="timer_pause">Pause</string>
+    <string name="timer_reset">Back to the set time</string>
+    <string name="timer_note">The push button on the matrix starts and pauses the countdown too.</string>
+    <!-- Live score -->
+    <string name="live_title">Live score</string>
+    <string name="live_note">Follows a volleyball match from the SAMS ticker and shows it on the matrix, also while the phone is locked.</string>
+    <string name="live_region">Association</string>
+    <string name="live_league">League</string>
+    <string name="live_match">Match</string>
+    <string name="live_empty">Choose a match to follow it here.</string>
+    <string name="live_no_sets">No set has been played yet.</string>
+    <string name="live_set">Set %1$d</string>
+    <string name="live_connected">Connected to the ticker</string>
+    <string name="live_disconnected">No connection to the ticker. Trying again…</string>
+    <string name="live_open_scoreboard">Open scoreboard</string>
+    <string name="live_test_mode">Test mode</string>
 </resources>

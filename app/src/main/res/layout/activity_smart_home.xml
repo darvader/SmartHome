@@ -1,27 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Every device of the house, each drawn as its lights. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_primary"
-    android:fillViewport="true">
+    android:background="@color/night_sky"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="20dp">
+
+        <TextView
+            style="@style/Night.Heading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="4dp"
+            android:paddingBottom="14dp"
+            android:text="@string/home_title" />
 
         <!-- Christmas tree: the tree as its lights, leading to its own screen -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/christmasTree"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="12dp"
             android:clickable="true"
             android:focusable="true"
             app:cardBackgroundColor="@color/tree_fir"
-            app:cardCornerRadius="16dp"
+            app:cardCornerRadius="18dp"
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
 
@@ -51,176 +64,259 @@
                         android:fontFamily="serif"
                         android:text="@string/tree_title"
                         android:textColor="@color/tree_snow"
-                        android:textSize="24sp" />
+                        android:textSize="22sp" />
 
                     <TextView
                         android:id="@+id/christmasTreeNote"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
+                        android:lineSpacingMultiplier="1.15"
                         android:textColor="@color/tree_snow_dim"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- LED Control Section -->
+        <!-- LED matrix: shown as what it mostly is, a clock -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/ledMatrix"
+            style="@style/Night.Panel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="@color/surface">
+            android:layout_marginBottom="12dp"
+            android:clickable="true"
+            android:focusable="true">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="16dp">
+
+                <com.darvader.smarthome.ui.DotMatrixView
+                    android:id="@+id/ledMatrixPicture"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    android:importantForAccessibility="no"
+                    app:dotAlignStart="true"
+                    app:dotColour="@color/matrix_green"
+                    app:dotColumns="32"
+                    app:dotText="12:00" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="LED Controls"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/text_primary"
-                    android:layout_marginBottom="16dp" />
+                    android:fontFamily="serif"
+                    android:text="@string/home_matrix"
+                    android:textColor="@color/paper"
+                    android:textSize="20sp" />
+
+                <TextView
+                    style="@style/Night.Note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/home_matrix_note" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/ledstrips"
+                style="@style/Night.Panel"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginBottom="12dp">
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/ledstrips"
-                        android:layout_width="0dp"
-                        android:layout_height="56dp"
-                        android:layout_weight="1"
-                        android:layout_marginEnd="8dp"
-                        android:text="LED Strips"
-                        android:textSize="14sp"
-                        style="@style/Widget.Material3.Button.UnelevatedButton" />
+                    <com.darvader.smarthome.ui.DotMatrixView
+                        android:id="@+id/ledstripsPicture"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="14dp"
+                        android:importantForAccessibility="no"
+                        app:dotAlignStart="true"
+                        app:dotPitch="8dp"
+                        app:dotShowUnlit="false" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/ledMatrix"
-                        android:layout_width="0dp"
-                        android:layout_height="56dp"
-                        android:layout_weight="1"
-                        android:layout_marginStart="8dp"
-                        android:text="LED Matrix"
-                        android:textSize="14sp"
-                        style="@style/Widget.Material3.Button.UnelevatedButton" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="serif"
+                        android:text="@string/home_strips"
+                        android:textColor="@color/paper"
+                        android:textSize="20sp" />
 
+                    <TextView
+                        style="@style/Night.Note"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/home_strips_note" />
                 </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/livingRoomLamp"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:text="Living Room Lamp"
-                    android:textSize="14sp"
-                    style="@style/Widget.Material3.Button.UnelevatedButton" />
-
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Devices Section -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="@color/surface">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Devices"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/text_primary"
-                    android:layout_marginBottom="16dp" />
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/livingRoomLamp"
+                style="@style/Night.Panel"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginBottom="0dp">
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/circulationPump"
-                        android:layout_width="0dp"
-                        android:layout_height="56dp"
-                        android:layout_weight="1"
-                        android:layout_marginEnd="8dp"
-                        android:text="Pump"
-                        android:textSize="14sp"
-                        style="@style/Widget.Material3.Button.UnelevatedButton" />
+                    <com.darvader.smarthome.ui.DotMatrixView
+                        android:id="@+id/lampsPicture"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="14dp"
+                        android:importantForAccessibility="no"
+                        app:dotAlignStart="true"
+                        app:dotPitch="8dp"
+                        app:dotShowUnlit="false" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/booster"
-                        android:layout_width="0dp"
-                        android:layout_height="56dp"
-                        android:layout_weight="1"
-                        android:layout_marginStart="8dp"
-                        android:text="Booster"
-                        android:textSize="14sp"
-                        style="@style/Widget.Material3.Button.UnelevatedButton" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="serif"
+                        android:text="@string/home_lamps"
+                        android:textColor="@color/paper"
+                        android:textSize="20sp" />
 
+                    <TextView
+                        style="@style/Night.Note"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/home_lamps_note" />
                 </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
 
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Emergency Controls -->
-        <com.google.android.material.card.MaterialCardView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="@color/error_container">
+            android:layout_marginBottom="20dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/circulationPump"
+                style="@style/Night.Panel"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true">
 
-                <TextView
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Emergency Controls"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/on_error_container"
-                    android:layout_marginBottom="16dp" />
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/allOff"
+                    <com.darvader.smarthome.ui.DotMatrixView
+                        android:id="@+id/pumpPicture"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="14dp"
+                        android:importantForAccessibility="no"
+                        app:dotAlignStart="true"
+                        app:dotPitch="8dp"
+                        app:dotShowUnlit="false" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="serif"
+                        android:text="@string/home_pump"
+                        android:textColor="@color/paper"
+                        android:textSize="20sp" />
+
+                    <TextView
+                        style="@style/Night.Note"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/home_pump_note" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/booster"
+                style="@style/Night.Panel"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:text="Turn All Off"
-                    android:textSize="16sp"
-                    style="@style/Widget.Material3.Button.UnelevatedButton"
-                    app:backgroundTint="@color/error"
-                    android:textColor="@color/on_error" />
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
-            </LinearLayout>
+                    <com.darvader.smarthome.ui.DotMatrixView
+                        android:id="@+id/boosterPicture"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="14dp"
+                        android:importantForAccessibility="no"
+                        app:dotAlignStart="true"
+                        app:dotPitch="8dp"
+                        app:dotShowUnlit="false" />
 
-        </com.google.android.material.card.MaterialCardView>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="serif"
+                        android:text="@string/home_booster"
+                        android:textColor="@color/paper"
+                        android:textSize="20sp" />
 
+                    <TextView
+                        style="@style/Night.Note"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/home_booster_note" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/allOff"
+            style="@style/Night.Quiet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/home_all_off"
+            android:textColor="@color/alarm"
+            app:strokeColor="@color/alarm" />
     </LinearLayout>
-
 </ScrollView>

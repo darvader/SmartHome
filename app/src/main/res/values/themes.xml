@@ -1,29 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Theme.SmartHome" parent="Theme.Material3.DynamicColors.Light">
-        <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="colorOnPrimary">@color/on_primary</item>
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/secondary</item>
-        <item name="colorAccent">@color/colorAccent</item>
-        <item name="colorOnSecondary">@color/on_secondary</item>
-        <!-- Status bar color. -->
-        <item name="android:statusBarColor">?attr/colorPrimaryDark</item>
-        <!-- Customize your theme here. -->
-        <item name="android:windowBackground">@color/background_primary</item>
+    <!-- The house at night: every screen except the tree's. -->
+    <style name="Theme.SmartHome.Night" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/lamp_gold</item>
+        <item name="colorOnPrimary">@color/night_sky</item>
+        <item name="colorPrimaryContainer">@color/night_edge</item>
+        <item name="colorOnPrimaryContainer">@color/paper</item>
+        <item name="colorSecondary">@color/paper_dim</item>
+        <item name="colorOnSecondary">@color/night_sky</item>
+        <item name="colorSecondaryContainer">@color/night_edge</item>
+        <item name="colorOnSecondaryContainer">@color/paper</item>
+        <item name="colorSurface">@color/night_wall</item>
+        <item name="colorOnSurface">@color/paper</item>
+        <item name="colorSurfaceVariant">@color/night_edge</item>
+        <item name="colorOnSurfaceVariant">@color/paper_dim</item>
+        <item name="colorSurfaceContainerLowest">@color/night_sky</item>
+        <item name="colorSurfaceContainerLow">@color/night_wall</item>
+        <item name="colorSurfaceContainer">@color/night_wall</item>
+        <item name="colorSurfaceContainerHigh">@color/night_edge</item>
+        <item name="colorSurfaceContainerHighest">@color/night_edge</item>
+        <item name="colorOutline">@color/night_line</item>
+        <item name="colorOutlineVariant">@color/night_edge</item>
+        <item name="colorError">@color/alarm</item>
+        <item name="android:colorBackground">@color/night_sky</item>
+        <item name="android:windowBackground">@color/night_sky</item>
+        <item name="android:statusBarColor">@color/night_sky</item>
+        <item name="android:navigationBarColor">@color/night_sky</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
-
-    <style name="Theme.SmartHome.NoActionBar">
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-    </style>
-
-    <style name="Theme.SmartHome.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
-
-    <style name="Theme.SmartHome.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
 
     <!-- Christmas tree and tree scan: dark, because they are used in a dim room beside the lit tree. -->
     <style name="Theme.SmartHome.Tree" parent="Theme.Material3.Dark.NoActionBar">

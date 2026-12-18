@@ -3,7 +3,6 @@ package com.darvader.smarthome.matrix.activity
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
-import android.widget.SeekBar
 import androidx.appcompat.app.AppCompatActivity
 import com.darvader.smarthome.databinding.ActivityScoreboardBinding
 import com.darvader.smarthome.matrix.LedMatrix
@@ -17,11 +16,6 @@ class ScoreboardActivity : AppCompatActivity(), LiveScoreSession.Listener {
     lateinit var ledMatrix : LedMatrix
     private var timer: TimerTask? = null
     private var showingLiveText = false
-
-    abstract class ProgressChangedListener : SeekBar.OnSeekBarChangeListener {
-        override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-        override fun onStopTrackingTouch(seekBar: SeekBar?) {}
-    }
 
     lateinit var binding: ActivityScoreboardBinding
 
@@ -65,11 +59,11 @@ class ScoreboardActivity : AppCompatActivity(), LiveScoreSession.Listener {
 
 
 
-        binding.brightness.setOnSeekBarChangeListener(object : ProgressChangedListener() {
-            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                ledMatrix.changeBrightness(progress)
-            }
-        })
+        binding.brightnessValue.text = binding.brightness.value.toInt().toString()
+        binding.brightness.addOnChangeListener { _, value, _ ->
+            ledMatrix.changeBrightness(value.toInt())
+            binding.brightnessValue.text = value.toInt().toString()
+        }
         binding.scrollText.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
             }

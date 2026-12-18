@@ -1,9 +1,6 @@
 package com.darvader.smarthome.matrix
 
 import android.graphics.Bitmap
-import android.widget.Button
-import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.constraintlayout.widget.Constraints
 import androidx.core.graphics.get
 import com.darvader.smarthome.HomeElement
 import com.darvader.smarthome.matrix.activity.ScoreboardActivity
@@ -22,8 +19,9 @@ class LedMatrix(): HomeElement {
     }
 
     lateinit var counterActivity: CounterActivity
-    private lateinit var ledMatrixActivity: LedMatrixActivity
-    private val addresses = java.util.ArrayList<String>()
+    private var ledMatrixActivity: LedMatrixActivity? = null
+    /** The matrices that answered the search. Changed on the UI thread only. */
+    val addresses = java.util.ArrayList<String>()
     private var time: Int = 0
     var invert = true
     var switch = false
@@ -34,8 +32,6 @@ class LedMatrix(): HomeElement {
     var setsRight: Byte = 0
     var leftTeamServes: Byte = 1
     var scoreboardActivity: ScoreboardActivity? = null
-    private var buttonCounter = 1
-    private val buttons = java.util.ArrayList<Button>()
 
 
     fun detect() {
@@ -53,18 +49,22 @@ class LedMatrix(): HomeElement {
         activity.runOnUiThread {
             activity.binding.points.text = points
             activity.binding.sets.text = sets
-            // Serving team bright orange, the other dark gray
-            activity.binding.ballLeft.setBackgroundColor(if (leftServes) 0xFFFF9800.toInt() else 0xFF2C2C2C.toInt())
-            activity.binding.ballRight.setBackgroundColor(if (leftServes) 0xFF2C2C2C.toInt() else 0xFFFF9800.toInt())
+            // The serving side is marked.
+            activity.binding.ballLeft.isChecked = leftServes
+            activity.binding.ballRight.isChecked = !leftServes
         }
     }
 
     override fun refresh(address: InetAddress, received: String) {
         val hostAddress = address.hostAddress
         if (received.startsWith("LedMatrix")) {
-            if (!addresses.contains(hostAddress)) {
-                addresses.add(hostAddress)
-                ledMatrixActivity.runOnUiThread { addButton(hostAddress) }
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                if (!addresses.contains(hostAddress)) {
+                    addresses.add(hostAddress)
+                    // The matrix found last is the one commands go to, until another is tapped.
+                    matrixAddress = hostAddress
+                    ledMatrixActivity?.showMatrices()
+                }
             }
         }
         if (received.startsWith("PushButton")) {
@@ -223,13 +223,13 @@ class LedMatrix(): HomeElement {
                 val remainingSeconds = 30 - (elapsed / 1000).toInt()
                 scoreboardActivity?.runOnUiThread {
                     scoreboardActivity?.binding?.timeoutBar?.progress = (elapsed / 30000.0 * 100).toInt()
-                    scoreboardActivity?.binding?.timeoutText?.text = "Timeout: ${remainingSeconds}s"
+                    scoreboardActivity?.binding?.timeoutText?.text =
+                        scoreboardActivity?.getString(com.darvader.smarthome.R.string.score_timeout_left, remainingSeconds)
                 }
                 Thread.sleep(100)
             }
             scoreboardActivity?.runOnUiThread {
                 scoreboardActivity?.binding?.timeoutBar?.progress = 0
-                scoreboardActivity?.binding?.timeoutText?.text = "Timeout: 0s"
                 // Hide the timeout bar and text when timeout is finished
                 scoreboardActivity?.binding?.timeoutBar?.visibility = android.view.View.GONE
                 scoreboardActivity?.binding?.timeoutText?.visibility = android.view.View.GONE
@@ -430,45 +430,17 @@ class LedMatrix(): HomeElement {
                 stopWatchStop()
         } else if (mode == Mode.counter) {
             plusCounter()
-            counterActivity.runOnUiThread{ counterActivity.binding.counter.text = counter.toString()}
+            counterActivity.runOnUiThread { counterActivity.showCounter() }
         }
         buttonPressedNr++;
 
     }
 
-    private fun addButton(address: String) {
-        //set the properties for button
-        val button = Button(ledMatrixActivity)
-        button.layoutParams = Constraints.LayoutParams(Constraints.LayoutParams.WRAP_CONTENT, Constraints.LayoutParams.WRAP_CONTENT)
-        button.text = address.substring(address.length - 3)
-        button.id = buttonCounter++
-        button.setOnClickListener {
-            matrixAddress = address
-        }
-
-        matrixAddress = address
-        val layoutParams = button.layoutParams as ConstraintLayout.LayoutParams
-        val size = buttons.size
-        if (size == 0) {
-            layoutParams.topToBottom = ledMatrixActivity.binding.timer.id
-        } else {
-            if (size>=4) {
-                layoutParams.topToBottom = buttons[size - 4].id
-                layoutParams.leftToLeft = buttons[size - 4].id
-            }
-            else {
-                layoutParams.topToBottom = ledMatrixActivity.binding.timer.id
-                layoutParams.leftToRight = buttons[size - 1].id
-            }
-        }
-        //button.layoutParams = ConstraintLayout.LayoutParams(20, 10)
-        this.buttons.add(button)
-
-        //add button to the layout
-        ledMatrixActivity.binding.mainLayout.addView(button)
-    }
-
     fun setActivity(ledMatrixActivity: LedMatrixActivity) {
         this.ledMatrixActivity = ledMatrixActivity
+    }
+
+    fun clearActivity(ledMatrixActivity: LedMatrixActivity) {
+        if (this.ledMatrixActivity === ledMatrixActivity) this.ledMatrixActivity = null
     }
 }

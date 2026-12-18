@@ -1,13 +1,116 @@
 <resources>
 
-    <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.Material3.DynamicColors.Light">
-        <!-- Customize your theme here. -->
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="colorAccent">@color/colorAccent</item>
-        <!-- Additional Material Design 3 colors -->
-        <item name="android:windowBackground">@color/background_primary</item>
+    <!-- Text -->
+    <style name="Night.Heading" parent="">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:textColor">@color/paper</item>
     </style>
+
+    <style name="Night.Section" parent="">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/paper</item>
+        <item name="android:paddingTop">28dp</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+
+    <style name="Night.Label" parent="">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/paper</item>
+    </style>
+
+    <style name="Night.Value" parent="">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/paper_dim</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="Night.Note" parent="">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/paper_dim</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+    </style>
+
+    <!-- Buttons -->
+    <!-- One of several choices; the chosen one is outlined in gold. -->
+    <style name="Night.Tile" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">60dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/night_tile_text</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="backgroundTint">@color/night_wall</item>
+        <item name="strokeColor">@color/night_tile_stroke</item>
+        <item name="strokeWidth">1.5dp</item>
+        <item name="cornerRadius">14dp</item>
+    </style>
+
+    <!-- The main thing to do on a screen. -->
+    <style name="Night.Action" parent="Widget.Material3.Button">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="cornerRadius">14dp</item>
+    </style>
+
+    <!-- Something else to do. -->
+    <style name="Night.Quiet" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/night_tile_text</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="strokeColor">@color/night_line</item>
+        <item name="cornerRadius">14dp</item>
+    </style>
+
+    <style name="Night.Link" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- Switches the device off. -->
+    <style name="Night.Off" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textColor">@color/alarm</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="rippleColor">@color/alarm</item>
+    </style>
+
+    <!-- A device that answered on the network; the one commands go to is outlined in gold. -->
+    <style name="Night.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/night_wall</item>
+        <item name="chipStrokeColor">@color/night_tile_stroke</item>
+        <item name="chipStrokeWidth">1.5dp</item>
+        <item name="android:textColor">@color/night_tile_text</item>
+        <item name="checkedIconTint">@color/lamp_gold</item>
+        <item name="chipMinHeight">40dp</item>
+    </style>
+
+    <style name="Night.Slider" parent="Widget.Material3.Slider">
+        <item name="labelBehavior">gone</item>
+        <!-- Lines the track up with the label above it; the slider keeps its own side room for the thumb. -->
+        <item name="android:layout_marginStart">-12dp</item>
+        <item name="android:layout_marginEnd">-12dp</item>
+        <item name="trackColorInactive">@color/night_edge</item>
+        <item name="tickVisible">false</item>
+    </style>
+
+    <style name="Night.Panel" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/night_wall</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardCornerRadius">18dp</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <style name="Night" parent="" />
 
 </resources>

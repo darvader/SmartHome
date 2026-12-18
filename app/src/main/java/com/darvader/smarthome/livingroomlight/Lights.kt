@@ -21,6 +21,9 @@ class Lights(): HomeElement {
     var bedLightOn = false
     var kitchenLightOn = false
 
+    /** Called, on the network thread, when a lamp has answered the search. */
+    var onFound: (() -> Unit)? = null
+
     override fun refresh(address: InetAddress, received: String) {
         if (received.startsWith("LivingRoomLamp")) {
             livLampAddress = address.hostAddress
@@ -30,6 +33,9 @@ class Lights(): HomeElement {
         }
         if (received.startsWith("KitchenDeskLight")) {
             kitchenLightAddress = address.hostAddress
+        }
+        if (received.startsWith("LivingRoomLamp") || received.startsWith("BedLightDimmer") || received.startsWith("KitchenDeskLight")) {
+            onFound?.invoke()
         }
     }
 

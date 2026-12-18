@@ -1,25 +1,28 @@
 package com.darvader.smarthome.matrix.activity
 
-import android.graphics.Color
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
-import com.darvader.smarthome.matrix.DrawView
-import com.darvader.smarthome.R
-import java.util.*
+import com.darvader.smarthome.databinding.ActivityAnimationsBinding
+import java.util.Timer
 import kotlin.concurrent.schedule
 
+/** Draws a picture that keeps changing and sends every frame to the matrix. */
 class AnimationsActivity : AppCompatActivity() {
+    private var timer: Timer? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_animations)
+        val binding = ActivityAnimationsBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        val drawView = DrawView(this)
-        drawView.setBackgroundColor(Color.WHITE);
-        setContentView(drawView);
-
-        Timer("drawViewUpdater", false).schedule(0, 1000/10) {
-            drawView.invalidate()
-            print("invalidate called")
+        // Each redraw computes the next frame and sends it.
+        timer = Timer("drawViewUpdater", true).apply {
+            schedule(0, 1000 / 10) { binding.animation.postInvalidate() }
         }
+    }
+
+    override fun onDestroy() {
+        timer?.cancel()
+        super.onDestroy()
     }
 }

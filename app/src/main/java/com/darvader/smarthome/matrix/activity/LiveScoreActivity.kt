@@ -41,7 +41,7 @@ class LiveScoreActivity : AppCompatActivity(), LiveScoreSession.Listener {
 
     private lateinit var binding: ActivityLiveScoreBinding
     private val regions = arrayOf(URL_TVV, URL_DVV, TEST_MODE)
-    private val regionNames = arrayOf("TVV", "DVV", "TEST MODE")
+    private val regionNames by lazy { arrayOf("TVV", "DVV", getString(R.string.live_test_mode)) }
     private var leagues: List<League> = emptyList()
     private var selectedLeague: League? = null
 
@@ -100,6 +100,12 @@ class LiveScoreActivity : AppCompatActivity(), LiveScoreSession.Listener {
         binding.startScoreboard.setOnClickListener {
             startActivity(Intent(this, ScoreboardActivity::class.java))
         }
+
+        // Restoring the stored association above does not call the listener, so load its leagues here.
+        if (storedRegion >= 0) {
+            LiveScoreSession.selectRegion(regions[storedRegion])
+            LiveScoreService.start(this)
+        }
     }
 
     private fun updateLeaguesSpinner() {
@@ -118,15 +124,25 @@ class LiveScoreActivity : AppCompatActivity(), LiveScoreSession.Listener {
 
     private fun updateMatchesSpinner(league: League) {
         val adapter = ArrayAdapter(this, R.layout.spinner_item_dark,
-            league.matches.map { "${it.teamDescription1}:${it.teamDescription2}" })
+            league.matches.map { "${it.teamDescription1} – ${it.teamDescription2}" })
         adapter.setDropDownViewResource(R.layout.spinner_dropdown_item_dark)
         binding.matches.adapter = adapter
         val index = league.matches.indexOfFirst { it.id == LiveScoreSession.selectedMatchId }
         if (index >= 0) binding.matches.setSelection(index, false)
     }
 
+    /** The followed match: who plays, and one line per set. */
     private fun showSets(match: Match?) {
-        binding.result.text = match?.matchSets?.joinToString("") { "${it.team1}:${it.team2}(${it.setNumber} )" } ?: ""
+        if (match == null) {
+            binding.teams.visibility = View.GONE
+            binding.result.setText(R.string.live_empty)
+            return
+        }
+        binding.teams.visibility = View.VISIBLE
+        binding.teams.text = "${match.teamDescription1}\n${match.teamDescription2}"
+        binding.result.text =
+            if (match.matchSets.isEmpty()) getString(R.string.live_no_sets)
+            else match.matchSets.joinToString("\n") { "${getString(R.string.live_set, it.setNumber)}    ${it.team1} : ${it.team2}" }
     }
 
     // ---- LiveScoreSession.Listener (called on a background thread) ----------------------------
@@ -144,6 +160,7 @@ class LiveScoreActivity : AppCompatActivity(), LiveScoreSession.Listener {
 
     override fun onConnectionChanged(connected: Boolean) {
         Log.d(TAG, "WebSocket connected: $connected")
+        runOnUiThread { binding.connection.setText(if (connected) R.string.live_connected else R.string.live_disconnected) }
     }
 
     // ---- permissions for running in the background --------------------------------------------

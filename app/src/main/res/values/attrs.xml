@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="DotMatrixView">
+        <!-- Text shown in 5 x 7 dot characters. -->
+        <attr name="dotText" format="string" />
+        <attr name="dotColour" format="color" />
+        <!-- Width of the grid in dots when it should not follow the text. -->
+        <attr name="dotColumns" format="integer" />
+        <!-- Distance between two dots; when absent the grid fills the view's width. -->
+        <attr name="dotPitch" format="dimension" />
+        <!-- Whether unlit dots are drawn faintly. -->
+        <attr name="dotShowUnlit" format="boolean" />
+        <!-- Whether the grid sits at the start of the view instead of its middle. -->
+        <attr name="dotAlignStart" format="boolean" />
+    </declare-styleable>
+</resources>

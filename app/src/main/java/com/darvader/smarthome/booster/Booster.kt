@@ -60,23 +60,25 @@ class Booster(private val boosterActivity: BoosterActivity) : HomeElement {
         echoClient.send(msg, booster2Address)
     }
 
+    /** The number [text] starts with, ignoring anything after it. */
+    private fun number(text: String): Float? =
+        Regex("""^\s*-?\d+(\.\d+)?""").find(text)?.value?.trim()?.toFloatOrNull()
+
     override fun refresh(address: InetAddress, received: String) {
         if (received.startsWith("statusBooster=")) {
-            // Remove the prefix
-            val dataWithoutPrefix = received.substring("statusBooster=".length, "statusBooster=".length + 17)
-
-            // Split the remaining data into parts
-            val parts = dataWithoutPrefix.split(",")
-            val temp = parts[0].trim().toFloat()
-            val humidity = parts[1].trim().toFloat()
-            val pwm = parts[2].trim().toFloat()
-
-            val result = "Temp: $temp; Humidity: $humidity; Pwm: $pwm"
-            println(result)
-            if (address.hostAddress == booster1Address)
-                boosterActivity.runOnUiThread {this.boosterActivity.binding.tempText.setText(result)}
-            else if (address.hostAddress == booster2Address)
-                boosterActivity.runOnUiThread {this.boosterActivity.binding.tempText2.setText(result)}
+            // "statusBooster=<temperature>,<humidity>,<pwm>", possibly followed by leftovers of an older packet
+            val parts = received.substring("statusBooster=".length).split(",")
+            if (parts.size < 3) return
+            val temp = number(parts[0]) ?: return
+            val humidity = number(parts[1]) ?: return
+            val pwm = number(parts[2]) ?: return
+            println("Temp: $temp; Humidity: $humidity; Pwm: $pwm")
+            val which = when (address.hostAddress) {
+                booster1Address -> 1
+                booster2Address -> 2
+                else -> return
+            }
+            boosterActivity.runOnUiThread { boosterActivity.showStatus(which, temp, humidity, pwm) }
         }
     }
 

@@ -1,105 +1,111 @@
 package com.darvader.smarthome.ledstrip
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
-import android.widget.SeekBar
 import androidx.appcompat.app.AppCompatActivity
-import com.darvader.smarthome.ProgressChangedListener
 import com.darvader.smarthome.R
 import com.darvader.smarthome.SmartHomeActivity
 import com.darvader.smarthome.databinding.ActivityLedStripBinding
+import com.darvader.smarthome.ui.DeviceChips
+import com.darvader.smarthome.ui.DotPictures
+import com.darvader.smarthome.ui.chooseOne
+import com.darvader.smarthome.ui.show
+import com.google.android.material.slider.Slider
+import kotlin.math.pow
+import kotlin.math.roundToInt
 
-
+/** Colour, effect and music for one LED strip. */
 class LedStripActivity : AppCompatActivity() {
 
     val ledStrip = LedStrip(this)
-    init {
-        SmartHomeActivity.echoServer.register(ledStrip)
-    }
 
     lateinit var binding: ActivityLedStripBinding
+    private lateinit var chips: DeviceChips
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_led_strip)
         binding = ActivityLedStripBinding.inflate(layoutInflater)
-        val view = binding.root
-        setContentView(view)
+        setContentView(binding.root)
+
+        chips = DeviceChips(binding.strips, binding.stripsNote, getString(R.string.strip_none)) {
+            LedStrip.currentAddress = it
+            showStrips()
+        }
+        SmartHomeActivity.echoServer.register(ledStrip)
+        showStrips()
 
         binding.detect.setOnClickListener { ledStrip.detect() }
-        binding.seven.setOnClickListener { ledStrip.seven() }
-        binding.white.setOnClickListener { ledStrip.white() }
-        binding.dot.setOnClickListener { ledStrip.dot() }
-        binding.rain.setOnClickListener { ledStrip.rain() }
-        binding.rainbow.setOnClickListener { ledStrip.rainbow() }
         binding.off.setOnClickListener { ledStrip.off() }
-        binding.fft.setOnClickListener { ledStrip.fft() }
-        binding.fftRow.setOnClickListener { ledStrip.fftRow() }
-     /*   christmasHor.setOnClickListener { ledStrip.christmasHorizontal() }
-        christmasVer.setOnClickListener { ledStrip.christmasVertical() }
-        christmasZ.setOnClickListener { ledStrip.christmasZ() }
-        christmasSevenH.setOnClickListener { ledStrip.christmasSevenH() }
-        christmasRotationY.setOnClickListener { ledStrip.christmasRotationY() }
-        christmasRotationX.setOnClickListener { ledStrip.christmasRotationX() }
-        christmasRotationZ.setOnClickListener { ledStrip.christmasRotationZ() }
-        christmasSmoothRotationY.setOnClickListener { ledStrip.christmasSmoothRotationY() }
-        christmasSmoothRotationX.setOnClickListener { ledStrip.christmasSmoothRotationX() }
-        christmasSmoothRotationZ.setOnClickListener { ledStrip.christmasSmoothRotationZ() }
-        calib.setOnClickListener {
-            if (LedStrip.currentAddress != "") {
-                val intent = Intent(this, CalibrateActivity::class.java)
-                startActivity(intent)
-            }
-        }*/
+        chooseOne(
+            listOf(
+                binding.seven to { ledStrip.seven() },
+                binding.white to { ledStrip.white() },
+                binding.dot to { ledStrip.dot() },
+                binding.rain to { ledStrip.rain() },
+                binding.rainbow to { ledStrip.rainbow() },
+                binding.fft to { ledStrip.fft() },
+                binding.fftRow to { ledStrip.fftRow() },
+            )
+        )
         binding.fftRowRemote.setOnClickListener {
             ledStrip.fftRowRemote()
-            val intent = Intent(this, FFTLed::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, FFTLed::class.java))
         }
         binding.fftRemote.setOnClickListener {
             ledStrip.fftRemote()
-            // Thread.sleep(1000)
-            val intent = Intent(this, FFTLed::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, FFTLed::class.java))
         }
 
+        colour(binding.redSeekBar) { ledStrip.changeRed(it.toByte()) }
+        colour(binding.greenSeekBar) { ledStrip.changeGreen(it.toByte()) }
+        colour(binding.blueSeekBar) { ledStrip.changeBlue(it.toByte()) }
+        colour(binding.whiteSeekBar) { ledStrip.changeWhite(it.toByte()) }
+        showColour()
 
-        binding.redSeekBar.setOnSeekBarChangeListener(object : ProgressChangedListener() {
-            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                ledStrip.changeRed(progress.toByte())
-            }
-        })
-
-        binding.greenSeekBar.setOnSeekBarChangeListener(object : ProgressChangedListener() {
-            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                ledStrip.changeGreen(progress.toByte())
-            }
-        })
-
-        binding.blueSeekBar.setOnSeekBarChangeListener(object : ProgressChangedListener() {
-            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                ledStrip.changeBlue(progress.toByte())
-            }
-        })
-
-        binding.whiteSeekBar.setOnSeekBarChangeListener(object : ProgressChangedListener() {
-            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                ledStrip.changeWhite(progress.toByte())
-            }
-        })
-
-        binding.divisor.setOnSeekBarChangeListener(object : ProgressChangedListener() {
-            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                ledStrip.changeDivisor(progress)
-            }
-        })
-
-        binding.speed.setOnSeekBarChangeListener(object : ProgressChangedListener() {
-            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                ledStrip.changeSpeed(progress)
-            }
-        })
+        binding.divisorValue.text = binding.divisor.value.toInt().toString()
+        binding.divisor.addOnChangeListener { _, value, _ ->
+            ledStrip.changeDivisor(value.toInt())
+            binding.divisorValue.text = value.toInt().toString()
+        }
+        binding.speedValue.text = binding.speed.value.toInt().toString()
+        binding.speed.addOnChangeListener { _, value, _ ->
+            ledStrip.changeSpeed(value.toInt())
+            binding.speedValue.text = value.toInt().toString()
+        }
         ledStrip.detect()
+    }
 
+    private fun colour(slider: Slider, send: (Int) -> Unit) {
+        slider.addOnChangeListener { _, value, _ ->
+            send(value.toInt())
+            showColour()
+        }
+    }
+
+    /** The row of dots shows the colour the four sliders mix. */
+    private fun showColour() {
+        val r = binding.redSeekBar.value.toInt()
+        val g = binding.greenSeekBar.value.toInt()
+        val b = binding.blueSeekBar.value.toInt()
+        val w = binding.whiteSeekBar.value.toInt()
+        binding.redSeekBarValue.text = r.toString()
+        binding.greenSeekBarValue.text = g.toString()
+        binding.blueSeekBarValue.text = b.toString()
+        binding.whiteSeekBarValue.text = w.toString()
+        // LEDs are far brighter than a screen at low levels, so the picture is lifted.
+        fun seen(v: Int) = ((minOf(255, v + w) / 255.0).pow(0.5) * 255).roundToInt()
+        val mixed = if (r + g + b + w == 0) 0 else Color.rgb(seen(r), seen(g), seen(b))
+        binding.stripPicture.show(DotPictures.line(mixed, 20))
+    }
+
+    /** Shows the strips found so far and warns while none is chosen. Call on the UI thread. */
+    fun showStrips() {
+        chips.show(ledStrip.addresses, LedStrip.currentAddress)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        SmartHomeActivity.echoServer.unregister(ledStrip)
     }
 }

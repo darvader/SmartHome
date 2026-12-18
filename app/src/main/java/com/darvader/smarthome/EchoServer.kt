@@ -12,7 +12,8 @@ constructor() : Thread() {
     private val socket = DatagramSocket(4445)
     private var running = false
     private val buf = ByteArray(256)
-    val homeElements = HashSet<HomeElement>()
+    // Screens come and go on the UI thread while this thread hands out the answers.
+    val homeElements = java.util.concurrent.CopyOnWriteArraySet<HomeElement>()
 
     override fun run() {
         running = true
@@ -46,5 +47,9 @@ constructor() : Thread() {
 
     fun register(element: HomeElement) {
         homeElements.add(element)
+    }
+
+    fun unregister(element: HomeElement) {
+        homeElements.remove(element)
     }
 }
