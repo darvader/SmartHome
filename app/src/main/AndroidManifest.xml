@@ -54,14 +54,17 @@
             android:screenOrientation="portrait" />
         <activity
             android:name=".booster.BoosterActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="portrait" />
         <activity
             android:name=".circulation.CirculationPumpActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:screenOrientation="portrait" />
         <activity
             android:name=".matrix.activity.LiveScoreActivity"
             android:exported="false"
-            android:launchMode="singleTop" />
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait" />
         <service
             android:name=".matrix.livescore.LiveScoreService"
             android:exported="false"
@@ -69,35 +72,47 @@
         <activity
             android:name=".ledstrip.christmas.ChristmasTreeActivity"
             android:exported="false"
-            android:theme="@style/Theme.SmartHome.Tree" />
+            android:theme="@style/Theme.SmartHome.Tree"
+            android:screenOrientation="portrait" />
         <activity
             android:name=".ledstrip.christmas.CalibrateActivity"
             android:exported="false"
-            android:screenOrientation="fullSensor" />
-        <activity android:name=".livingroomlight.LightsActivity" />
+            android:screenOrientation="portrait" />
+        <activity android:name=".livingroomlight.LightsActivity"
+            android:screenOrientation="portrait" />
         <activity
             android:name=".SmartHomeActivity"
-            android:exported="true">
+            android:exported="true"
+            android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".ledstrip.FFTLed" />
+        <activity android:name=".ledstrip.FFTLed"
+            android:screenOrientation="portrait" />
         <activity
             android:name=".ledstrip.LedStripActivity"
             android:configChanges="keyboardHidden|orientation"
             android:exported="true"
-            android:screenOrientation="fullSensor"></activity>
-        <activity android:name=".matrix.activity.AnimationsActivity" />
-        <activity android:name=".matrix.activity.CounterActivity" />
-        <activity android:name=".matrix.activity.LedMatrixActivity" />
-        <activity android:name=".matrix.activity.TimerActivity" />
-        <activity android:name=".matrix.activity.TimeActivity" />
-        <activity android:name=".matrix.activity.VideoActivity" />
-        <activity android:name=".matrix.activity.ScoreboardActivity" />
-        <activity android:name=".ledstrip.christmas.OpenGLES20Activity" />
+            android:screenOrientation="portrait"></activity>
+        <activity android:name=".matrix.activity.AnimationsActivity"
+            android:screenOrientation="portrait" />
+        <activity android:name=".matrix.activity.CounterActivity"
+            android:screenOrientation="portrait" />
+        <activity android:name=".matrix.activity.LedMatrixActivity"
+            android:screenOrientation="portrait" />
+        <activity android:name=".matrix.activity.TimerActivity"
+            android:screenOrientation="portrait" />
+        <activity android:name=".matrix.activity.TimeActivity"
+            android:screenOrientation="portrait" />
+        <activity android:name=".matrix.activity.VideoActivity"
+            android:screenOrientation="portrait" />
+        <activity android:name=".matrix.activity.ScoreboardActivity"
+            android:screenOrientation="portrait" />
+        <activity android:name=".ledstrip.christmas.OpenGLES20Activity"
+            android:screenOrientation="portrait" />
     </application>
 
 </manifest>
