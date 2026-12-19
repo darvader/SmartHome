@@ -3,12 +3,12 @@ package com.darvader.smarthome.ledstrip.christmas
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
-import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -17,7 +17,7 @@ import androidx.core.content.ContextCompat
 import com.darvader.smarthome.R
 import com.darvader.smarthome.SmartHomeActivity
 import com.darvader.smarthome.databinding.ActivityChristmasTreeBinding
-import com.darvader.smarthome.ledstrip.christmas.music.MusicListener
+import com.darvader.smarthome.ledstrip.christmas.music.MusicService
 import com.darvader.smarthome.ledstrip.christmas.scan.TreeScanActivity
 import com.darvader.smarthome.ledstrip.christmas.scan.TreeStore
 import com.google.android.material.button.MaterialButton
@@ -34,6 +34,7 @@ class ChristmasTreeActivity : AppCompatActivity() {
         private const val PREFERENCE_EFFECT = "effect"
         private const val COLUMNS = 3
         private const val REQUEST_MICROPHONE = 31
+        private const val REQUEST_NOTIFICATIONS = 32
     }
 
     init {
@@ -46,12 +47,8 @@ class ChristmasTreeActivity : AppCompatActivity() {
     private var selected: TreeEffect? = null
     private val buttonTree = TreeShape.cone(44)
 
-    /** The microphone, while a music effect runs and this screen is in front. */
-    private var listener: MusicListener? = null
-    /** Whether a music effect was started here; listening pauses and resumes with the screen. */
-    private var musicWanted = false
-    /** Why the phone is not listening although a music effect is chosen, or 0. */
-    private var musicProblem = 0
+    /** Set when the microphone permission was refused: why the phone is not listening. */
+    private var musicRefused = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -111,14 +108,15 @@ class ChristmasTreeActivity : AppCompatActivity() {
             binding.scanTree.setText(R.string.tree_scan)
         }
         binding.treePreview.playing = binding.treePreview.effect != null
-        if (musicWanted && selected?.music == true) startListening(askForPermission = false)
+        // The listening itself lives in MusicService and goes on without this screen.
+        MusicService.onChange = { showMusicStatus() }
+        showMusicStatus()
     }
 
     override fun onPause() {
         super.onPause()
         binding.treePreview.playing = false
-        // The microphone is only open while this screen is in front.
-        stopListening(forget = false)
+        MusicService.onChange = null
     }
 
     private fun preferences() = getSharedPreferences(ChristmasStrip.PREFERENCES, MODE_PRIVATE)
@@ -235,49 +233,47 @@ class ChristmasTreeActivity : AppCompatActivity() {
 
     // ---------- music ----------
 
-    /** Opens the microphone and starts telling the tree what it hears. */
+    /**
+     * Opens the microphone and starts telling the tree what it hears. That goes on with this
+     * screen closed and the phone locked, until another effect is chosen or Stop is tapped in
+     * the notification.
+     */
     private fun startListening(askForPermission: Boolean) {
-        musicWanted = true
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             if (askForPermission) {
-                ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), REQUEST_MICROPHONE)
+                // The notification is where the listening can be stopped from outside the app.
+                val wanted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    arrayOf(Manifest.permission.RECORD_AUDIO)
+                }
+                ActivityCompat.requestPermissions(this, wanted, REQUEST_MICROPHONE)
             }
             return
         }
         val address = ChristmasStrip.currentAddress
-        if (listener != null || address.isEmpty()) return
-        musicProblem = 0
-        listener = MusicListener(address) {
-            runOnUiThread {
-                listener = null
-                musicWanted = false
-                musicProblem = R.string.tree_music_failed
-                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                showMusicStatus()
-            }
-        }.also { it.start() }
-        // The tree only follows the music while this screen is on.
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        showMusicStatus()
+        if (address.isEmpty()) return
+        musicRefused = false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && askForPermission &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
+        }
+        MusicService.start(this, address)
     }
 
-    /** Closes the microphone. With [forget] false the screen is only leaving the front for now. */
-    private fun stopListening(forget: Boolean = true) {
-        if (forget) musicWanted = false
-        listener?.stop()
-        listener = null
-        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        showMusicStatus()
+    private fun stopListening() {
+        MusicService.stop(this)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode != REQUEST_MICROPHONE) return
-        if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+        val microphone = permissions.indexOf(Manifest.permission.RECORD_AUDIO)
+        if (microphone >= 0 && grantResults.getOrNull(microphone) == PackageManager.PERMISSION_GRANTED) {
             if (selected?.music == true) startListening(askForPermission = false)
         } else {
-            musicWanted = false
-            musicProblem = R.string.tree_music_no_permission
+            musicRefused = true
             showMusicStatus()
         }
     }
@@ -291,8 +287,9 @@ class ChristmasTreeActivity : AppCompatActivity() {
         binding.musicStatus.visibility = View.VISIBLE
         binding.musicStatus.setText(
             when {
-                listener != null -> R.string.tree_music_listening
-                musicProblem != 0 -> musicProblem
+                MusicService.listening -> R.string.tree_music_listening
+                musicRefused -> R.string.tree_music_no_permission
+                MusicService.failed -> R.string.tree_music_failed
                 else -> R.string.tree_music_waiting
             }
         )
@@ -312,10 +309,7 @@ class ChristmasTreeActivity : AppCompatActivity() {
                 preferences().edit().putString(ChristmasStrip.PREFERENCE_ADDRESS, address).apply()
                 showControllerStatus()
                 // A running microphone follows to the newly chosen controller.
-                if (listener != null) {
-                    stopListening(forget = false)
-                    startListening(askForPermission = false)
-                }
+                if (MusicService.listening) startListening(askForPermission = false)
             }
         }
         controllerButtons[address] = button

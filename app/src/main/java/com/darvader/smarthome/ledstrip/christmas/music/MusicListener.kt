@@ -36,6 +36,12 @@ class MusicListener(private val address: String, private val onFailure: () -> Un
     fun stop() {
         running = false
         MusicSignal.stop()
+        // The microphone is closed by the time this returns, so another listener can open it.
+        try {
+            thread?.join(400)
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+        }
         thread = null
     }
 

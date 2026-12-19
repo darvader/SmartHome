@@ -32,6 +32,8 @@
     <!-- Live score keeps running in the background (LiveScoreService) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- The tree's music effects keep listening while the phone is locked (MusicService) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
@@ -65,6 +67,10 @@
             android:exported="false"
             android:launchMode="singleTop"
             android:screenOrientation="portrait" />
+        <service
+            android:name=".ledstrip.christmas.music.MusicService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
         <service
             android:name=".matrix.livescore.LiveScoreService"
             android:exported="false"

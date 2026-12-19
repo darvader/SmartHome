@@ -10,6 +10,7 @@ import com.darvader.smarthome.booster.BoosterActivity
 import com.darvader.smarthome.circulation.CirculationPumpActivity
 import com.darvader.smarthome.databinding.ActivitySmartHomeBinding
 import com.darvader.smarthome.ledstrip.LedStrip
+import com.darvader.smarthome.ledstrip.christmas.music.MusicService
 import com.darvader.smarthome.ledstrip.LedStripActivity
 import com.darvader.smarthome.ledstrip.christmas.ChristmasTreeActivity
 import com.darvader.smarthome.ledstrip.christmas.TreeEffects
@@ -89,5 +90,7 @@ class SmartHomeActivity : AppCompatActivity() {
     private fun allOff() {
         println("All off called.")
         LedStrip.echoClient.sendBroadCast("off")
+        // The tree is dark now, so the phone need not listen for it any longer.
+        MusicService.stop(this)
     }
 }

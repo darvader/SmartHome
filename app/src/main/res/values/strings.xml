@@ -19,7 +19,12 @@
     <string name="tree_amount_unused">Nothing to adjust</string>
     <string name="tree_section_festive">Festive</string>
     <string name="tree_section_music">With music</string>
-    <string name="tree_music_listening">This phone is listening. The tree follows the music while this screen stays open.</string>
+    <string name="tree_music_listening">This phone is listening, also when it is locked. To stop, choose another effect or tap Stop in the notification.</string>
+    <string name="tree_music_notification_title">The tree is following the music</string>
+    <string name="tree_music_notification_text">This phone\'s microphone is open for it.</string>
+    <string name="tree_music_stop">Stop</string>
+    <string name="tree_music_channel">Tree music</string>
+    <string name="tree_music_channel_description">Shown while the microphone is open for the Christmas tree</string>
     <string name="tree_music_waiting">Tap the effect again to let this phone listen.</string>
     <string name="tree_music_no_permission">The microphone is not allowed for this app, so the tree cannot hear the music.</string>
     <string name="tree_music_failed">The microphone could not be opened. Is another app using it?</string>
