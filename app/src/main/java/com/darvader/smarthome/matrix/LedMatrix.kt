@@ -271,6 +271,10 @@ class LedMatrix(): HomeElement {
         sendOtherTheme("timeVolleyball")
     }
 
+    fun startChristmas() {
+        sendOtherTheme("timeChristmas")
+    }
+
     fun startSnow() {
         sendOtherTheme("timeSnow")
     }

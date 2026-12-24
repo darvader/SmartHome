@@ -21,6 +21,9 @@ This sends the UDP command `timeHalloween` and requires LED matrix firmware with
 Select **LedMatrix → Time → Volleyball** for a clock above an indoor volleyball hall, where players play rallies in front of a cheering crowd.
 This sends the UDP command `timeVolleyball` and requires LED matrix firmware with Volleyball mode support (mode ID 14).
 
+Select **LedMatrix → Time → Christmas** for a clock over a snowy village with a decorated tree, Santa's sleigh and a toy train.
+This sends the UDP command `timeChristmas` and requires LED matrix firmware with Christmas mode support (mode ID 15).
+
 ## Score Board
 The score board is used to display the scores for a volleyball game.
 ### Live Score

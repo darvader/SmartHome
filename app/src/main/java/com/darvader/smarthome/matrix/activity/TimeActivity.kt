@@ -31,6 +31,7 @@ class TimeActivity : AppCompatActivity() {
                 binding.starWars to { ledMatrix.startStarWars() },
                 binding.halloween to { ledMatrix.startHalloween() },
                 binding.volleyball to { ledMatrix.startVolleyball() },
+                binding.christmas to { ledMatrix.startChristmas() },
             )
         )
 
