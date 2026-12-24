@@ -15,6 +15,10 @@ import com.darvader.smarthome.matrix.activity.VideoActivity
 import com.darvader.smarthome.ledstrip.DrawView
 import com.darvader.smarthome.ledstrip.FFTLed
 import com.darvader.smarthome.ledstrip.LedStripActivity
+import com.darvader.smarthome.ledstrip.christmas.TreeDotsView
+import com.darvader.smarthome.ledstrip.christmas.TreeEffect
+import com.darvader.smarthome.ledstrip.christmas.TreeEffects
+import com.darvader.smarthome.ledstrip.christmas.TreeShape
 import com.darvader.smarthome.livingroomlight.LightsActivity
 import com.darvader.smarthome.matrix.LedMatrix
 import com.darvader.smarthome.matrix.activity.LedMatrixActivity
@@ -63,6 +67,37 @@ class ScreensTest {
         val bitmap = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bitmap))
         FileOutputStream(File(dir, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** The lettering on the big preview and on its buttons. TREE_MAP names a scanned map, if there is one. */
+    @Test
+    fun lettering() {
+        val dir = System.getenv("SHOTS_DIR") ?: return
+        val map = System.getenv("TREE_MAP")?.let { com.darvader.smarthome.ledstrip.christmas.scan.core.TreeModel.fromBlob(File(it).readBytes()) }
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        val bitmap = Bitmap.createBitmap(1500, 1300, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(android.graphics.Color.rgb(12, 26, 20))
+        fun draw(command: String, shape: TreeShape, amount: Int, still: Float?, size: Int, x: Int, y: Int, dot: Float) {
+            val known = TreeEffects.byCommand(command)!!
+            val view = TreeDotsView(context)
+            view.shape = shape
+            view.dotDp = dot
+            view.amount = amount
+            view.effect = if (still == null) known else TreeEffect(command, "", null, 1, still, known::paint)
+            view.layout(0, 0, size, size)
+            canvas.save()
+            canvas.translate(x.toFloat(), y.toFloat())
+            view.draw(canvas)
+            canvas.restore()
+        }
+        val tree = map?.let { TreeShape.fromModel(it) } ?: TreeShape.cone(550)
+        listOf(1.2f, 3.2f, 4.35f).forEachIndexed { k, t -> draw("treeLetters", tree, 1, t, 480, k * 500, 0, 1.5f) }
+        listOf(3.55f, 5.3f).forEachIndexed { k, t -> draw("treeTicker", tree, 7, t, 480, k * 500, 500, 1.5f) }
+        draw("treeLetters", tree, 13, 14f, 480, 1000, 500, 1.5f)
+        draw("treeLetters", TreeShape.cone(320), 1, null, 176, 100, 1050, 1.1f)
+        draw("treeTicker", TreeShape.cone(320), 1, null, 176, 400, 1050, 1.1f)
+        FileOutputStream(File(dir, "lettering.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     @Test

@@ -18,6 +18,8 @@
     <string name="tree_speed">Speed</string>
     <string name="tree_amount_unused">Nothing to adjust</string>
     <string name="tree_section_festive">Festive</string>
+    <string name="tree_section_greeting">Merry Christmas</string>
+    <string name="tree_lettering_aim">The text can only be read from one side. From your seat, move “Turn the text” until the white line runs up the middle of the tree.</string>
     <string name="tree_section_music">With music</string>
     <string name="tree_music_listening">This phone is listening, also when it is locked. To stop, choose another effect or tap Stop in the notification.</string>
     <string name="tree_music_notification_title">The tree is following the music</string>

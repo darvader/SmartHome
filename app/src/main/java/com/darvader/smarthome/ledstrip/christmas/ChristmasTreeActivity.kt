@@ -32,6 +32,7 @@ class ChristmasTreeActivity : AppCompatActivity() {
     companion object {
         val tree = ChristmasStrip()
         private const val PREFERENCE_EFFECT = "effect"
+        private const val PREFERENCE_FACING = "facing"
         private const val COLUMNS = 3
         private const val REQUEST_MICROPHONE = 31
         private const val REQUEST_NOTIFICATIONS = 32
@@ -46,6 +47,9 @@ class ChristmasTreeActivity : AppCompatActivity() {
     private val controllerButtons = HashMap<String, MaterialButton>()
     private var selected: TreeEffect? = null
     private val buttonTree = TreeShape.cone(44)
+
+    /** Letters need more lights to be readable on a button. */
+    private val letteringTree = TreeShape.cone(320)
 
     /** Set when the microphone permission was refused: why the phone is not listening. */
     private var musicRefused = false
@@ -69,6 +73,7 @@ class ChristmasTreeActivity : AppCompatActivity() {
         binding.scanTree.setOnClickListener { startActivity(Intent(this, TreeScanActivity::class.java)) }
 
         addEffects(getString(R.string.tree_section_festive), TreeEffects.festive)
+        addEffects(getString(R.string.tree_section_greeting), TreeEffects.greeting)
         addEffects(getString(R.string.tree_section_music), TreeEffects.music)
         addEffects(getString(R.string.tree_section_shapes), TreeEffects.shapes)
         addEffects(getString(R.string.tree_section_rainbows), TreeEffects.rainbows)
@@ -79,10 +84,21 @@ class ChristmasTreeActivity : AppCompatActivity() {
             // Sent when the finger lifts: the controller stores every value it gets.
             override fun onStopTrackingTouch(slider: Slider) = tree.treeSpeed(waitTimeOf(slider.value))
         })
-        binding.amount.addOnChangeListener { _, value, _ -> binding.treePreview.amount = value.toInt() }
+        binding.amount.addOnChangeListener { _, value, fromUser ->
+            binding.treePreview.amount = value.toInt()
+            // Text is aimed by looking at the tree, so that has to follow the finger. The controller
+            // stores the direction only once it is left alone.
+            if (fromUser && selected?.lettering == true) tree.treeDensity(value.toInt())
+        }
         binding.amount.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
             override fun onStartTrackingTouch(slider: Slider) {}
-            override fun onStopTrackingTouch(slider: Slider) = tree.treeDensity(slider.value.toInt())
+            override fun onStopTrackingTouch(slider: Slider) {
+                if (selected?.lettering == true) {
+                    preferences().edit().putInt(PREFERENCE_FACING, slider.value.toInt()).apply()
+                } else {
+                    tree.treeDensity(slider.value.toInt())
+                }
+            }
         })
 
         // The effect picked last time is shown again; it is only sent when the user taps one.
@@ -165,7 +181,8 @@ class ChristmasTreeActivity : AppCompatActivity() {
         }
         view.addView(
             TreeDotsView(this).apply {
-                shape = buttonTree
+                shape = if (effect.lettering) letteringTree else buttonTree
+                if (effect.lettering) dotDp = 1.1f
                 this.effect = effect
                 amount = if (effect.startAmount > 0) effect.startAmount else 1
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -211,7 +228,11 @@ class ChristmasTreeActivity : AppCompatActivity() {
         preferences().edit().putString(PREFERENCE_EFFECT, effect.command).apply()
         if (effect.music) startListening(askForPermission = true) else stopListening()
         // The controller starts these effects with their own amount and the normal pace.
-        if (effect.startAmount > 0) {
+        if (effect.lettering) {
+            // Where the viewer sits does not change with the effect.
+            tree.treeDensity(facing())
+            binding.speed.value = 80f
+        } else if (effect.startAmount > 0) {
             binding.amount.value = effect.startAmount.toFloat().coerceIn(binding.amount.valueFrom, binding.amount.valueTo)
             binding.speed.value = 80f
         }
@@ -221,6 +242,10 @@ class ChristmasTreeActivity : AppCompatActivity() {
     /** Shows [effect] on the big tree and sets the sliders up for it, without sending anything. */
     private fun show(effect: TreeEffect) {
         mark(effect)
+        val largest = effect.largestAmount.toFloat()
+        if (binding.amount.value > largest) binding.amount.value = largest
+        binding.amount.valueTo = largest
+        if (effect.lettering) binding.amount.value = facing().toFloat()
         binding.treePreview.amount = binding.amount.value.toInt()
         binding.treePreview.pace = paceOf(binding.speed.value)
         binding.treePreview.effect = effect
@@ -230,6 +255,9 @@ class ChristmasTreeActivity : AppCompatActivity() {
         binding.amountLabel.alpha = if (effect.amountLabel != null) 1f else 0.5f
         showMusicStatus()
     }
+
+    /** The direction the lettering was last turned to. */
+    private fun facing(): Int = preferences().getInt(PREFERENCE_FACING, 1).coerceIn(1, TreeEffects.FACINGS)
 
     // ---------- music ----------
 
@@ -278,8 +306,13 @@ class ChristmasTreeActivity : AppCompatActivity() {
         }
     }
 
-    /** Says below the tree whether the phone is listening; hidden for effects without music. */
+    /** Says below the tree whether the phone is listening, or how to aim lettering; hidden for other effects. */
     private fun showMusicStatus() {
+        if (selected?.lettering == true) {
+            binding.musicStatus.visibility = View.VISIBLE
+            binding.musicStatus.setText(R.string.tree_lettering_aim)
+            return
+        }
         if (selected?.music != true) {
             binding.musicStatus.visibility = View.GONE
             return

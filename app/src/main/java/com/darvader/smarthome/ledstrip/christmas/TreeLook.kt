@@ -80,6 +80,12 @@ class TreeEffect(
     /** Whether the effect follows what the phone's microphone hears. */
     val music: Boolean get() = command.startsWith("treeMusic")
 
+    /** Whether the effect is lettering, whose Amount is the direction it is turned to. */
+    val lettering: Boolean get() = command == "treeLetters" || command == "treeTicker"
+
+    /** Highest value of the Amount slider. */
+    val largestAmount: Int get() = if (lettering) TreeEffects.FACINGS else 10
+
     /** Fills [out] with the colour of every LED of [shape] at time [t] seconds. */
     fun paint(shape: TreeShape, t: Float, amount: Int, out: IntArray) = painter(shape, t, amount, out)
 }
@@ -97,6 +103,12 @@ object TreeEffects {
         TreeEffect("treeOcean", "Ocean", "Water level", 4, 0f, ::ocean),
         TreeEffect("treeHeartbeat", "Heartbeat", "Colour", 1, 0.25f, ::heartbeat),
         TreeEffect("treeLava", "Lava lamp", "Detail", 2, 0f, ::lava),
+    )
+
+    /** "Merry Christmas" written on the side of the tree that faces the viewer. */
+    val greeting = listOf(
+        TreeEffect("treeLetters", "Letter by letter", "Turn the text", 1, 1.2f, ::letters),
+        TreeEffect("treeTicker", "Scrolling text", "Turn the text", 1, 3.55f, ::ticker),
     )
 
     /** Effects that follow the music the phone hears. */
@@ -133,7 +145,7 @@ object TreeEffects {
         TreeEffect("christmasSmoothRotationX", "Beam, from the side", "Colour repeats", 0, 0f) { s, t, n, o -> beam(s, t, n, o, 2, 1) },
     )
 
-    val all = festive + music + shapes + rainbows
+    val all = festive + greeting + music + shapes + rainbows
 
     fun byCommand(command: String?): TreeEffect? = all.firstOrNull { it.command == command }
 
@@ -289,6 +301,134 @@ object TreeEffects {
             val level = m.bands[k] + (m.bands[k + 1] - m.bands[k]) * (position - k)
             out[i] = hue(0.02f + 0.72f * y + t * 0.01f, 0.03f + 0.97f * (level * sqrt(level) + 0.18f * m.beat))
         }
+    }
+
+    // ---------- lettering ----------
+
+    /** Directions the lettering can be turned to, 15 degrees apart (TREE_FACINGS on the controller). */
+    const val FACINGS = 24
+
+    /** The angle around the trunk, in radians, that lettering with the setting [amount] looks to. */
+    fun facingAngle(amount: Int): Float = (amount.coerceIn(1, FACINGS) - 1) * (2f * Math.PI.toFloat() / FACINGS)
+
+    private const val LETTERING = "MERRY CHRISTMAS"
+
+    /** Letters as lines on a grid of 8 x 8: two digits (x, y) per point, a space lifts the pen. */
+    private val letterShapes = mapOf(
+        'M' to "0008448880", 'E' to "88080080 0464", 'R' to "00086887856404 4480", 'Y' to "084488 4440",
+        'C' to "8768280602206081", 'H' to "0008 8088 0484", 'I' to "4048",
+        'S' to "876828070524648381602001", 'T' to "0888 4840", 'A' to "004880 2363",
+    )
+
+    private class Letter(
+        index: Int, centre: Float, width: Float, height: Float, bottom: Float, val light: Float,
+        /** How much of the letter is written already, 0..1. */
+        written: Float = 1f,
+    ) {
+        val gold = index % 2 == 1
+
+        /** x, y, dx, dy of every line. */
+        private val lines = ArrayList<FloatArray>()
+
+        init {
+            for (stroke in letterShapes[LETTERING[index]].orEmpty().split(' ')) {
+                val points = stroke.chunked(2).filter { it.length == 2 }.map {
+                    Pair(centre + ((it[0] - '0') / 8f - 0.5f) * width, bottom + (it[1] - '0') / 8f * height)
+                }
+                points.zipWithNext { a, b -> lines.add(floatArrayOf(a.first, a.second, b.first - a.first, b.second - a.second)) }
+            }
+            // Only the part the pen has come to is kept.
+            var left = written * lines.sumOf { sqrt(it[2] * it[2] + it[3] * it[3]).toDouble() }.toFloat()
+            val all = ArrayList(lines)
+            lines.clear()
+            for (line in all) {
+                if (left <= 0f) break
+                val length = sqrt(line[2] * line[2] + line[3] * line[3])
+                val part = minOf(1f, left / length)
+                lines.add(floatArrayOf(line[0], line[1], line[2] * part, line[3] * part))
+                left -= length
+            }
+        }
+
+        /** 1 on a line of the letter, 0 away from it. */
+        fun ink(x: Float, y: Float): Float {
+            var nearest = 1f
+            for (line in lines) {
+                var ox = x - line[0]
+                var oy = y - line[1]
+                val along = ((ox * line[2] + oy * line[3]) / (line[2] * line[2] + line[3] * line[3])).coerceIn(0f, 1f)
+                ox -= along * line[2]
+                oy -= along * line[3]
+                nearest = minOf(nearest, ox * ox + oy * oy)
+            }
+            return smooth((0.067f - sqrt(nearest)) / 0.035f)
+        }
+    }
+
+    /** The letters on the side of the tree they are turned to; [party] makes the whole tree glitter. */
+    private fun lettering(s: TreeShape, amount: Int, letters: List<Letter>, reach: Float, party: Float, tick: Int, out: IntArray) {
+        val turn = facingAngle(amount)
+        val c = cos(turn)
+        val sn = sin(turn)
+        for (i in 0 until s.count) {
+            val x = s.x[i] * c + s.z[i] * sn
+            val z = s.z[i] * c - s.x[i] * sn
+            val y = s.y[i]
+            var r = 0f
+            var g = 0f
+            var b = 0f
+            val visible = smooth((z + 0.10f) / 0.08f) * smooth((reach - abs(x)) / 0.06f)
+            if (visible > 0f) {
+                for (letter in letters) {
+                    val ink = letter.ink(x, y) * visible * letter.light
+                    r += (1f - r) * ink
+                    g += ((if (letter.gold) 0.72f else 0.95f) - g) * ink
+                    b += ((if (letter.gold) 0.15f else 0.85f) - b) * ink
+                }
+            }
+            val star = gauss(1f - y, 0.042f)
+            r += star
+            g += 0.72f * star
+            b += 0.2f * star
+            if (party > 0f) {
+                val sparkle = if (hash(i, tick, 23) > 0.9f) party else 0f
+                r += (0.7f - r) * party + sparkle
+                g += (0.48f - g) * party + sparkle
+                b += (0.12f - b) * party + sparkle
+            }
+            out[i] = rgb(r, g, b)
+        }
+    }
+
+    /** One large letter after the other, then the whole tree glitters. */
+    private fun letters(s: TreeShape, t: Float, amount: Int, out: IntArray) {
+        fun lengthOf(index: Int) = if (index == LETTERING.length) 3f else if (LETTERING[index] == ' ') 0.8f else 2f
+        var clock = t % (0..LETTERING.length).sumOf { lengthOf(it).toDouble() }.toFloat()
+        var index = 0
+        while (index < LETTERING.length && clock >= lengthOf(index)) clock -= lengthOf(index++)
+        val length = lengthOf(index)
+        if (index == LETTERING.length) {
+            val party = smooth(clock / 0.5f) * smooth((length - clock) / 0.5f)
+            lettering(s, amount, emptyList(), 1f, party, (t * 8f).toInt(), out)
+        } else {
+            val light = smooth((length - 0.15f - clock) / 0.2f)
+            lettering(s, amount, listOf(Letter(index, 0f, 0.56f, 0.62f, 0.05f, light, (clock / 0.7f).coerceAtMost(1f))), 1f, 0f, 0, out)
+        }
+    }
+
+    /** The text running past from right to left. */
+    private fun ticker(s: TreeShape, t: Float, amount: Int, out: IntArray) {
+        val reach = 0.40f
+        fun advance(c: Char) = if (c == ' ' || c == 'I') 0.45f else 0.80f
+        val length = LETTERING.sumOf { advance(it).toDouble() }.toFloat()
+        var x = reach - (0.45f * t) % (length + 2f * reach + 0.2f)
+        val visible = ArrayList<Letter>()
+        for (k in LETTERING.indices) {
+            val centre = x + advance(LETTERING[k]) / 2f
+            x += advance(LETTERING[k])
+            if (LETTERING[k] != ' ' && abs(centre) < reach + 0.33f) visible.add(Letter(k, centre, 0.50f, 0.60f, 0.05f, 1f))
+        }
+        lettering(s, amount, visible, reach, 0f, 0, out)
     }
 
     // ---------- shapes in space ----------

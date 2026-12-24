@@ -115,9 +115,12 @@ class ChristmasStrip() : HomeElement {
         echoClient.send("speed=".toByteArray() + waitTime.coerceIn(1, 100).toByte(), ChristmasStrip.currentAddress)
     }
 
-    /** Sets how many bands, arms or particles the running effect shows, 1 to 10. */
+    /**
+     * Sets how many bands, arms or particles the running effect shows, 1 to 10. For lettering it
+     * is the direction the text is turned to, 1 to [TreeEffects.FACINGS].
+     */
     fun treeDensity(divisor: Int) {
-        echoClient.send("divide=".toByteArray() + divisor.coerceIn(1, 10).toByte(), ChristmasStrip.currentAddress)
+        echoClient.send("divide=".toByteArray() + divisor.coerceIn(1, TreeEffects.FACINGS).toByte(), ChristmasStrip.currentAddress)
     }
 
     fun detect() {

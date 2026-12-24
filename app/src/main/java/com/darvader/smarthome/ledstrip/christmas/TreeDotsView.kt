@@ -34,12 +34,14 @@ class TreeDotsView @JvmOverloads constructor(
     var effect: TreeEffect? = null
         set(value) {
             field = value
+            faceLettering()
             invalidate()
         }
 
     var amount = 1
         set(value) {
             field = value
+            faceLettering()
             invalidate()
         }
 
@@ -72,6 +74,11 @@ class TreeDotsView @JvmOverloads constructor(
     private val measuredColour = ContextCompat.getColor(context, R.color.tree_candle)
     private val filledColour = ContextCompat.getColor(context, R.color.tree_moss)
     private val density = resources.displayMetrics.density
+
+    /** Turns the tree to the side that is written on, so the text can be read. */
+    private fun faceLettering() {
+        if (effect?.lettering == true) turn = TreeEffects.facingAngle(amount)
+    }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
