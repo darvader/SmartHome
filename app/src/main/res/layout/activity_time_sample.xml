@@ -203,15 +203,42 @@
                 android:text="@string/volleyball" />
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/christmas"
-            style="@style/Night.Tile"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="0dp"
             android:layout_marginTop="8dp"
-            android:layout_marginEnd="0dp"
-            android:text="@string/christmas" />
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/christmas"
+                style="@style/Night.Tile"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="0dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:text="@string/christmas" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/batman"
+                style="@style/Night.Tile"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:text="@string/batman" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/spaceBattle"
+                style="@style/Night.Tile"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="0dp"
+                android:layout_weight="1"
+                android:text="@string/space_battle" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"

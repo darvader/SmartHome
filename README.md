@@ -24,6 +24,12 @@ This sends the UDP command `timeVolleyball` and requires LED matrix firmware wit
 Select **LedMatrix → Time → Christmas** for a clock over a snowy village with a decorated tree, Santa's sleigh and a toy train.
 This sends the UDP command `timeChristmas` and requires LED matrix firmware with Christmas mode support (mode ID 15).
 
+Select **LedMatrix → Time → Batman** for a clock inside the glowing Batman symbol above Gotham City.
+This sends the UDP command `timeBatman` and requires LED matrix firmware with Batman mode support (mode ID 16).
+
+Select **LedMatrix → Time → Space battle** for a clock above a Star Wars story with a fleet battle, a lightsaber duel and the trench run on the Death Star.
+This sends the UDP command `timeSpaceBattle` and requires LED matrix firmware with Space Battle mode support (mode ID 17).
+
 ## Score Board
 The score board is used to display the scores for a volleyball game.
 ### Live Score
