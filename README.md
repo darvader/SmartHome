@@ -33,7 +33,7 @@ This sends the UDP command `timeSpaceBattle` and requires LED matrix firmware wi
 Select **LedMatrix → Time → Silvester** for a New Year's Eve clock with fireworks above the Brandenburg Gate and a countdown to midnight on 31 December.
 This sends the UDP command `timeSilvester` and requires LED matrix firmware with Silvester mode support (mode ID 19).
 
-Select **LedMatrix → Time → Theme show** to play Christmas, Batman, Space battle and Halloween in turn, about two minutes each.
+Select **LedMatrix → Time → Theme show** to play Christmas, Batman, Space battle, Halloween and Silvester in turn, two to two and a half minutes each. The Space battle story plays twice.
 This sends the UDP command `timeThemes` and requires LED matrix firmware with Theme Show mode support (mode ID 18).
 
 ## Score Board
