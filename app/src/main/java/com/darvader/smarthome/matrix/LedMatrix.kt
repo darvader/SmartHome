@@ -283,6 +283,14 @@ class LedMatrix(): HomeElement {
         sendOtherTheme("timeSpaceBattle")
     }
 
+    fun startThemeShow() {
+        sendOtherTheme("timeThemes")
+    }
+
+    fun startSilvester() {
+        sendOtherTheme("timeSilvester")
+    }
+
     fun startSnow() {
         sendOtherTheme("timeSnow")
     }
